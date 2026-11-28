@@ -22,10 +22,10 @@ function isCalendarDayAvailable(day, today) {
 }
 
 const EXPLORE = [
-  { to: '/announcements', title: 'Announcements', text: 'Events and modpack changelogs, most important first.', sprite: 'pikachu' },
-  { to: '/archive', title: 'Archive', text: 'Expired hub newspapers, newest first.', sprite: 'furret' },
-  { to: '/rules', title: 'Rules', text: 'What to follow, sorted by priority.', sprite: 'rowlet' },
-  { to: '/support', title: 'Support', text: 'Discord contacts and common questions.', sprite: 'mudkip' },
+  { to: '/announcements', title: 'Announcements', text: 'Fresh news from the village, served warm!', sprite: 'pikachu' },
+  { to: '/archive', title: 'Archive', text: 'Our beautiful memories together', sprite: 'furret' },
+  { to: '/rules', title: 'Rules', text: 'Read these before you start your adventure!', sprite: 'rowlet' },
+  { to: '/support', title: 'Support', text: 'Stuck in the snow? Reach out and we\'ll dig you out!.', sprite: 'mudkip' },
 ]
 
 const OPENED_DAY_STORAGE_PREFIX = 'cobblemon-calendar-opened-day-'

@@ -32,7 +32,7 @@ export default function Installation() {
     <>
       <Panel tone="yellow" sprite="pikachu" className="page-head">
         <h1>Installation tutorial</h1>
-        <p>Follow these steps to install the Cobblemon modpack. Screenshots and instructions can be added to each step.</p>
+        <p>Follow these easy steps to get the Cobblemon modpack ready. You'll be catching Pokémon in the snow in no time!</p>
       </Panel>
 
       <Panel sprite="mudkip">

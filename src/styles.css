@@ -28,6 +28,9 @@
 
 
 * { box-sizing: border-box; }
+* {
+  cursor: url('/Cursor/cursor-40.png') 0 0, auto !important;
+}
 
 body {
   min-height: 100vh;
@@ -379,8 +382,11 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 .archive-uploader {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   margin: 10px 0;
+  width: 100%;
+  text-align: center;
 }
 .calendar-avatar-placeholder {
   position: relative;
@@ -684,7 +690,7 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 .lightbox-caption span { color: var(--muted); font-family: var(--body); font-size: 13px; }
 .archive-image-viewer .lightbox-figure { justify-content: flex-start; overflow-y: auto; }
 .archive-image-viewer .lightbox-image { max-height: max(100px, calc(70vh - 220px)); }
-.archive-image-viewer .lightbox-caption { flex: 0 0 auto; width: 100%; padding: 0 4px 4px; }
+.archive-image-viewer .lightbox-caption { flex: 0 0 auto; align-items: center; width: 100%; padding: 0 4px 4px; text-align: center; }
 .lightbox-close,
 .lightbox-arrow {
   display: grid;
