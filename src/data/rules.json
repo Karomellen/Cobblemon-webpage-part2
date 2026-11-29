@@ -1,13 +1,6 @@
 {
   "categories": [
     {
-      "title": "Rule changes",
-      "rules": [
-        "Admins can update the rules.",
-        "Any changes will be posted on the Announcements page."
-      ]
-    },
-    {
       "title": "Conduct & General Gameplay",
       "rules": [
         "Harassment and hate speech are not allowed. Instant ban.",

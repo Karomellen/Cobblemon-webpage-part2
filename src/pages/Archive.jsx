@@ -167,8 +167,14 @@ export default function Archive() {
 
   return (
     <>
-      <Panel tone="yellow" sprite="furret" className="page-head">
-        <h1>Newspaper archive</h1>
+      <Panel
+        tone="yellow"
+        spriteUrl="https://img.pokemondb.net/sprites/black-white/anim/normal/smeargle.gif"
+        spriteHref="https://pokemondb.net/pokedex/smeargle"
+        spriteAlt="Smeargle"
+        className="page-head"
+      >
+        <h1>Archive</h1>
         <p>Newspaper entries shared by Cobblemon members.</p>
       </Panel>
 

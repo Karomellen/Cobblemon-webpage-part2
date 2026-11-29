@@ -21,10 +21,42 @@ function isCalendarDayAvailable(day, today) {
 }
 
 const EXPLORE = [
-  { to: '/announcements', title: 'Announcements', text: 'Fresh news from the village, served warm!', sprite: 'pikachu' },
-  { to: '/archive', title: 'Archive', text: 'Our beautiful memories together', sprite: 'furret' },
-  { to: '/rules', title: 'Rules', text: 'Read these before you start your adventure!', sprite: 'rowlet' },
-  { to: '/support', title: 'Support', text: 'Stuck in the snow? Reach out and we\'ll dig you out!', sprite: 'mudkip' },
+  {
+    to: '/announcements',
+    title: 'Announcements',
+    text: 'Fresh news from the village, served warm!',
+    sprite: 'chatot',
+    spriteUrl: 'https://img.pokemondb.net/sprites/black-white/anim/normal/chatot.gif',
+    spriteHref: 'https://pokemondb.net/pokedex/chatot',
+    spriteAlt: 'Chatot',
+  },
+  {
+    to: '/archive',
+    title: 'Archive',
+    text: 'Our beautiful memories together',
+    sprite: 'smeargle',
+    spriteUrl: 'https://img.pokemondb.net/sprites/black-white/anim/normal/smeargle.gif',
+    spriteHref: 'https://pokemondb.net/pokedex/smeargle',
+    spriteAlt: 'Smeargle',
+  },
+  {
+    to: '/rules',
+    title: 'Rules',
+    text: 'Read these before you start your adventure!',
+    sprite: 'mew',
+    spriteUrl: '/CAL_sprites/mew_LOADING.gif',
+    spriteHref: 'https://pokemondb.net/pokedex/mew',
+    spriteAlt: 'Mew',
+  },
+  {
+    to: '/support',
+    title: 'Support',
+    text: 'Stuck in the snow? Reach out and we\'ll dig you out!',
+    sprite: 'chansey',
+    spriteUrl: 'https://img.pokemondb.net/sprites/black-white/anim/normal/chansey.gif',
+    spriteHref: 'https://pokemondb.net/pokedex/chansey',
+    spriteAlt: 'Chansey',
+  },
 ]
 
 const OPENED_DAY_STORAGE_PREFIX = 'cobblemon-calendar-opened-day-'
@@ -254,15 +286,42 @@ export default function Landing() {
       <Panel sprite="rowlet" className="explore-panel">
         <h2 className="title-lg">Explore</h2>
         <div className="inset grid">
-          {EXPLORE.map((e) => (
-            <motion.div key={e.to} whileHover={{ y: -6 }} whileTap={{ scale: 0.97 }}>
-              <Link to={e.to} className="card explore">
-                <img src={spriteSrc(e.sprite)} alt={`${e.title} Pokémon sprite`} />
+          {EXPLORE.map((e) => {
+            const image = (
+              <img
+                src={e.spriteUrl ?? spriteSrc(e.sprite)}
+                alt={e.spriteAlt ?? `${e.title} Pokémon sprite`}
+              />
+            )
+            const mascot = e.spriteHref ? (
+              <a className="explore-mascot-link" href={e.spriteHref} target="_blank" rel="noopener noreferrer">
+                {image}
+              </a>
+            ) : image
+            const cardText = (
+              <>
                 <h3>{e.title}</h3>
                 <p>{e.text}</p>
-              </Link>
-            </motion.div>
-          ))}
+              </>
+            )
+
+            return (
+              <motion.div key={e.to} whileHover={{ y: -6 }} whileTap={{ scale: 0.97 }}>
+                {e.spriteHref ? (
+                  <div className="card explore explore-with-mascot-link">
+                    {mascot}
+                    {cardText}
+                    <Link to={e.to} className="explore-card-link" aria-label={`${e.title}: ${e.text}`} />
+                  </div>
+                ) : (
+                  <Link to={e.to} className="card explore">
+                    {mascot}
+                    {cardText}
+                  </Link>
+                )}
+              </motion.div>
+            )
+          })}
         </div>
       </Panel>
 

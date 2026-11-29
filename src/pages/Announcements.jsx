@@ -33,7 +33,11 @@ export default function Announcements() {
 
   return (
     <>
-      <Panel tone="yellow" sprite="rowlet" className="page-head">
+      <Panel
+        tone="yellow"
+        spriteUrl="https://img.pokemondb.net/sprites/black-white/anim/normal/chatot.gif"
+        className="page-head"
+      >
         <h1>Announcements</h1>
         {posts.length > 0 && (
           <Chips label="Show:" options={FILTERS} value={filter} onChange={setFilter} />

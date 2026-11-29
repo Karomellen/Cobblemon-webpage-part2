@@ -1,7 +1,7 @@
 const SNOWFLAKES = Array.from({ length: 90 }, () => ({
   left: `${Math.random() * 100}%`,
-  size: `${1 + Math.random() * 4}px`,
-  opacity: 0.25 + Math.random() * 0.55,
+  size: `${2 + Math.random() * 4}px`,
+  opacity: 0.45 + Math.random() * 0.45,
   duration: `${12 + Math.random() * 14}s`,
   delay: `${-Math.random() * 26}s`,
   drift: `${-18 + Math.random() * 36}px`,

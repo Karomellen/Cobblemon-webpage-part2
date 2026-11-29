@@ -6,8 +6,17 @@ const CATEGORY_SPRITES = ['pikachu', 'rowlet', 'mudkip', 'oshawott', 'furret']
 export default function Rules() {
   return (
     <>
-      <Panel tone="yellow" sprite="oshawott" count={2} className="page-head">
+      <Panel
+        tone="yellow"
+        sprite="mew"
+        spriteUrl="/CAL_sprites/mew_LOADING.gif"
+        spriteHref="https://pokemondb.net/pokedex/mew"
+        spriteAlt="Mew"
+        count={1}
+        className="page-head"
+      >
         <h1>Rules</h1>
+        <p>Admins can update the rules. Any changes will be posted on the Announcements page.</p>
       </Panel>
 
       {categories.map((c, index) => (

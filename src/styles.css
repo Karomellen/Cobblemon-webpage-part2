@@ -578,6 +578,16 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 .site .explore { height: 100%; text-decoration: none; transition: background 0.15s; }
 .explore:hover { background: var(--yellow-light); }
 .explore img { display: block; height: 56px; margin-bottom: 12px; image-rendering: pixelated; }
+.explore-with-mascot-link { position: relative; }
+.explore-mascot-link { display: inline-flex; }
+.explore-mascot-link,
+.explore-with-mascot-link h3,
+.explore-with-mascot-link p { position: relative; z-index: 2; }
+.explore-with-mascot-link h3,
+.explore-with-mascot-link p { pointer-events: none; }
+.explore-card-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.explore-card-link:focus-visible,
+.explore-mascot-link:focus-visible { outline: 3px dashed var(--red); outline-offset: 3px; }
 
 
 .team-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
@@ -1045,8 +1055,8 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   position: absolute;
   top: -8px;
   display: block;
-  border-radius: 50%;
   background: #fff;
+  image-rendering: pixelated;
   animation: simple-snow linear infinite;
 }
 

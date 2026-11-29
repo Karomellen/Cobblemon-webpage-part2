@@ -5,7 +5,11 @@ import faq from '../data/faq.json'
 export default function Support() {
   return (
     <>
-      <Panel tone="yellow" sprite="pikachu" className="page-head">
+      <Panel
+        tone="yellow"
+        spriteUrl="https://img.pokemondb.net/sprites/black-white/anim/normal/chansey.gif"
+        className="page-head"
+      >
         <h1>Support</h1>
         <p>Stuck, confused or found a bug? Reach us on Discord, or check the common questions first.</p>
       </Panel>
