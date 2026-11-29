@@ -5,6 +5,7 @@ import Hearts from './Hearts.jsx'
 import StatusBar from './StatusBar.jsx'
 import AdminLoginModal from './AdminLoginModal.jsx'
 import { AdminContext } from './AdminContext.jsx'
+import { useDiscordAuth } from './DiscordAuthContext.jsx'
 import { SERVER_NAME, SERVER_PART, STATUS_ENABLED } from '../config.js'
 
 const NAV = [
@@ -27,11 +28,25 @@ const PAGE_TITLES = {
 
 export default function Layout() {
   const { pathname } = useLocation()
+  const {
+    user: discordUser,
+    isLoading: isDiscordAuthLoading,
+    signInWithDiscord,
+    signOut: signOutFromDiscord,
+  } = useDiscordAuth()
   const [isAdmin, setIsAdmin] = useState(false)
   const [isLoginOpen, setIsLoginOpen] = useState(false)
   const [isLoggingIn, setIsLoggingIn] = useState(false)
   const [loginError, setLoginError] = useState('')
   const [logoutError, setLogoutError] = useState('')
+  const [discordActionError, setDiscordActionError] = useState('')
+  const [isDiscordActionPending, setIsDiscordActionPending] = useState(false)
+
+  const discordName = discordUser?.user_metadata?.global_name
+    || discordUser?.user_metadata?.full_name
+    || discordUser?.user_metadata?.name
+    || 'Discord user'
+  const discordAvatar = discordUser?.user_metadata?.avatar_url
 
   useEffect(() => {
     document.title = PAGE_TITLES[pathname] ?? 'Cobblemon Part 2'
@@ -97,6 +112,29 @@ export default function Layout() {
     }
   }
 
+  const handleDiscordLogin = async () => {
+    setDiscordActionError('')
+    setIsDiscordActionPending(true)
+    try {
+      await signInWithDiscord()
+    } catch (error) {
+      setDiscordActionError(error.message)
+      setIsDiscordActionPending(false)
+    }
+  }
+
+  const handleDiscordLogout = async () => {
+    setDiscordActionError('')
+    setIsDiscordActionPending(true)
+    try {
+      await signOutFromDiscord()
+    } catch (error) {
+      setDiscordActionError(error.message)
+    } finally {
+      setIsDiscordActionPending(false)
+    }
+  }
+
   return (
     <AdminContext.Provider value={{ isAdmin }}>
       <MotionConfig reducedMotion="user">
@@ -115,6 +153,31 @@ export default function Layout() {
                 </NavLink>
               ))}
             </nav>
+            {discordUser ? (
+              <div className="hud-discord-controls">
+                {discordAvatar && (
+                  <img className="hud-discord-avatar" src={discordAvatar} alt="" />
+                )}
+                <span className="hud-discord-name" title={discordName}>{discordName}</span>
+                <button
+                  type="button"
+                  className="btn small discord-auth-button"
+                  onClick={handleDiscordLogout}
+                  disabled={isDiscordActionPending}
+                >
+                  Log out
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="btn small discord-auth-button"
+                onClick={handleDiscordLogin}
+                disabled={isDiscordAuthLoading || isDiscordActionPending}
+              >
+                Log in with Discord
+              </button>
+            )}
             {isAdmin && (
               <div className="hud-admin-controls">
                 <span className="admin-mode-badge">Admin mode</span>
@@ -124,6 +187,7 @@ export default function Layout() {
             <span className="hud-part">{SERVER_PART}</span>
           </header>
 
+          {discordActionError && <p className="discord-auth-error" role="alert">{discordActionError}</p>}
           {logoutError && <p className="admin-logout-error" role="alert">{logoutError}</p>}
 
           <main className="stage">

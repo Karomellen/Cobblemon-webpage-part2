@@ -36,6 +36,36 @@ Apply `supabase/schema.sql` in the Supabase SQL editor to create the announcemen
 
 The public announcement list is served by a Netlify Function. Admin creation, editing and deletion require a valid signed, HttpOnly cookie. The existing `VITE_API_BASE` remains for the separately hosted archive/status API.
 
+### Archive comments and reactions
+
+This feature uses the existing Supabase project: Archive photos and metadata are already stored there, and the Discord bot continues to add photos through the existing API. The browser uses Supabase Auth and Row Level Security for comments, reactions, and public counts.
+
+Set it up in this order:
+
+1. **Use the existing Supabase project.** Do not create a second project. In **Project Settings → API**, note the project URL and the public `anon`/publishable key.
+2. **Create a Discord OAuth application.** In the Discord Developer Portal, create an application and copy its Client ID and Client Secret. Under **OAuth2 → Redirects**, add the callback shown by Supabase for Discord; it has this format:
+   `https://<project-ref>.supabase.co/auth/v1/callback`
+   This is the Discord callback, not the site URL.
+3. **Enable Discord in Supabase.** Open **Authentication → Providers → Discord**, enable it, and enter the Discord Client ID and Client Secret.
+4. **Allow the site return URLs in Supabase.** Under **Authentication → URL Configuration**, set the Site URL to the deployed Netlify site and add these Redirect URLs:
+   - `http://localhost:5173/**`
+   - `https://<your-netlify-site>.netlify.app/**`
+   Add your custom domain too if the site uses one. OAuth returns the user to the page where they started login.
+5. **Create the interaction tables and policies.** In Supabase **SQL Editor**, run [`supabase/migrations/20261129_archive_interactions.sql`](./supabase/migrations/20261129_archive_interactions.sql) after the existing [`supabase/schema.sql`](./supabase/schema.sql). The migration creates the public read policies, own-user write policies, automatic first-login Discord profiles, and an admin-ID table.
+6. **Add moderators by Discord user ID.** In Discord, enable Developer Mode, right-click each moderator, and choose **Copy User ID**. Run this in the SQL Editor for each ID:
+   ```sql
+   insert into public.archive_admins (discord_user_id)
+   values ('YOUR_NUMERIC_DISCORD_USER_ID')
+   on conflict do nothing;
+   ```
+7. **Add the browser variables in Netlify.** Under **Site configuration → Environment variables**, add these for the site build:
+   - `VITE_SUPABASE_URL` — the project URL from step 1.
+   - `VITE_SUPABASE_ANON_KEY` — the public anon/publishable key from step 1.
+   For local development, set the same two values in an ignored `.env.local` file. The anon key is intended for browser use; **never** put `SUPABASE_SERVICE_ROLE_KEY` in a `VITE_` variable or browser code.
+8. **Redeploy the Netlify site** so Vite includes the new browser variables, then test Discord login, reaction toggles, comments, and the moderator delete action.
+
+The existing server-side `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` remain in use for the Discord bot and announcement functions. This does not change the existing EPLEMANN password-based announcement login. To migrate that separately, add EPLEMANN's Discord user ID to `archive_admins`, then update the announcement UI and Netlify functions to accept and verify Supabase Auth sessions and check `is_archive_admin()` before removing the old password/session functions and their environment variables. Until that separate change is made, the new admin-ID list only controls Archive comment moderation.
+
 Run `npm test` for admin authentication, announcement validation, and archive tests.
 ## Credits
  

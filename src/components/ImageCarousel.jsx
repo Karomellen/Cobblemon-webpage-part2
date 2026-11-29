@@ -19,15 +19,19 @@ export default function ImageCarousel({ slides, initialIndex, onClose, variant =
         event.preventDefault()
         setIndex((current) => (current + 1) % slides.length)
       } else if (event.key === 'Tab') {
-        const controls = dialogRef.current?.querySelectorAll('button:not(:disabled)')
+        const dialog = dialogRef.current
+        const controls = dialog?.querySelectorAll(
+          'button:not(:disabled), textarea:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
+        )
         if (!controls?.length) return
 
         const first = controls[0]
         const last = controls[controls.length - 1]
-        if (event.shiftKey && document.activeElement === first) {
+        const focusIsOutside = !dialog.contains(document.activeElement)
+        if (event.shiftKey && (focusIsOutside || document.activeElement === first)) {
           event.preventDefault()
           last.focus()
-        } else if (!event.shiftKey && document.activeElement === last) {
+        } else if (!event.shiftKey && (focusIsOutside || document.activeElement === last)) {
           event.preventDefault()
           first.focus()
         }
@@ -59,8 +63,8 @@ export default function ImageCarousel({ slides, initialIndex, onClose, variant =
         aria-modal="true"
         aria-label="Image viewer"
       >
-        <button type="button" className="lightbox-close" onClick={onClose} autoFocus>
-          Close
+        <button type="button" className="lightbox-close" onClick={onClose} autoFocus aria-label="Close image viewer">
+          ×
         </button>
         <button
           type="button"
@@ -92,6 +96,11 @@ export default function ImageCarousel({ slides, initialIndex, onClose, variant =
               </>
             )}
           </figcaption>
+          {slide.extraContent && (
+            <div className="lightbox-extra-content">
+              {slide.extraContent}
+            </div>
+          )}
         </figure>
         <button
           type="button"

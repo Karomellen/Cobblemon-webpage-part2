@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import ImageCarousel from '../components/ImageCarousel.jsx'
+import ArchivePhotoInteractions, { ArchiveReactionBar } from '../components/ArchivePhotoInteractions.jsx'
+import { useDiscordAuth } from '../components/DiscordAuthContext.jsx'
 import Panel from '../components/Panel.jsx'
+import { supabase, supabaseConfigError } from '../lib/supabase.js'
 
 const API = import.meta.env.VITE_API_BASE ?? ''
 const INITIAL_VISIBLE_COUNT = 3
@@ -52,6 +55,7 @@ function ArchiveAttribution({ issue, showSubtext = false }) {
 }
 
 export default function Archive() {
+  const { user, signInWithDiscord } = useDiscordAuth()
   const [sort, setSort] = useState('newest')
   const [uploaderId, setUploaderId] = useState('')
   const [uploaders, setUploaders] = useState([])
@@ -61,10 +65,19 @@ export default function Archive() {
   const [hasMore, setHasMore] = useState(false)
   const [viewerIndex, setViewerIndex] = useState(null)
   const [issues, setIssues] = useState([])
+  const [reactions, setReactions] = useState([])
+  const [commentCounts, setCommentCounts] = useState({})
+  const [areInteractionsReady, setAreInteractionsReady] = useState(false)
+  const [interactionsError, setInteractionsError] = useState('')
+  const [pendingReactions, setPendingReactions] = useState(new Set())
+  const [loginPromptPhotoId, setLoginPromptPhotoId] = useState(null)
+  const [loginError, setLoginError] = useState('')
+  const [isLoginPending, setIsLoginPending] = useState(false)
   const [loadState, setLoadState] = useState('loading')
   const [refreshKey, setRefreshKey] = useState(0)
   const triggerRef = useRef(null)
   const refreshTimerRef = useRef(null)
+  const pendingReactionKeysRef = useRef(new Set())
   const isRefreshing = loadState === 'loading' || uploadersLoadState === 'loading'
 
   useEffect(() => {
@@ -113,17 +126,67 @@ export default function Archive() {
     return () => controller.abort()
   }, [page, sort, uploaderId, refreshKey])
 
+  useEffect(() => {
+    let active = true
+    const photoIds = issues.map((issue) => issue.id)
+
+    setReactions([])
+    setCommentCounts({})
+    setInteractionsError('')
+    setAreInteractionsReady(false)
+
+    if (loadState !== 'loaded') return () => { active = false }
+    if (photoIds.length === 0) {
+      setAreInteractionsReady(true)
+      return () => { active = false }
+    }
+    if (!supabase) {
+      setInteractionsError(supabaseConfigError)
+      return () => { active = false }
+    }
+
+    const loadInteractions = async () => {
+      const [reactionResult, commentResult] = await Promise.all([
+        supabase
+          .from('reactions')
+          .select('photo_id, user_id, type')
+          .in('photo_id', photoIds),
+        supabase
+          .from('comments')
+          .select('photo_id')
+          .in('photo_id', photoIds),
+      ])
+      if (reactionResult.error) throw reactionResult.error
+      if (commentResult.error) throw commentResult.error
+
+      const counts = {}
+      for (const comment of commentResult.data) {
+        counts[comment.photo_id] = (counts[comment.photo_id] ?? 0) + 1
+      }
+      if (active) {
+        setReactions(reactionResult.data)
+        setCommentCounts(counts)
+        setAreInteractionsReady(true)
+      }
+    }
+
+    loadInteractions().catch((error) => {
+      if (active) {
+        console.error('Could not load Archive reactions and comment counts:', error.message)
+        setInteractionsError('Reactions and comment counts are unavailable right now.')
+      }
+    })
+
+    return () => { active = false }
+  }, [issues, loadState, user?.id])
+
+  useEffect(() => {
+    if (user) setLoginPromptPhotoId(null)
+  }, [user])
+
   const visibleIssues = issues.slice(0, visibleCount)
   const canLoadMore = visibleCount < issues.length
   const canLoadNextPage = !canLoadMore && hasMore
-  const slides = issues.map((issue) => ({
-    id: issue.id,
-    title: issue.username,
-    caption: <ArchiveAttribution issue={issue} showSubtext />,
-    src: issue.image_url,
-    alt: `${issue.username}'s newspaper`,
-    aspectRatio: '3 / 4',
-  }))
 
   useEffect(() => {
     if (viewerIndex === null) triggerRef.current?.focus()
@@ -164,6 +227,102 @@ export default function Archive() {
       setRefreshKey((current) => current + 1)
     }, REFRESH_DELAY_MS)
   }
+
+  const updateCommentCount = useCallback((photoId, count) => {
+    setCommentCounts((current) => ({ ...current, [photoId]: count }))
+  }, [])
+
+  const toggleReaction = async (photoId, type) => {
+    if (!user || !supabase) return
+
+    const key = `${photoId}:${type}`
+    if (pendingReactionKeysRef.current.has(key)) return
+    pendingReactionKeysRef.current.add(key)
+    setPendingReactions(new Set(pendingReactionKeysRef.current))
+
+    const existing = reactions.find((reaction) => (
+      reaction.photo_id === photoId
+      && reaction.type === type
+      && reaction.user_id === user.id
+    ))
+    if (existing) {
+      setReactions((current) => current.filter((reaction) => (
+        !(reaction.photo_id === photoId && reaction.type === type && reaction.user_id === user.id)
+      )))
+    } else {
+      setReactions((current) => [...current, {
+        photo_id: photoId,
+        user_id: user.id,
+        type,
+      }])
+    }
+
+    try {
+      const result = existing
+        ? await supabase
+          .from('reactions')
+          .delete()
+          .eq('photo_id', photoId)
+          .eq('user_id', user.id)
+          .eq('type', type)
+        : await supabase
+          .from('reactions')
+          .insert({ photo_id: photoId, user_id: user.id, type })
+      if (result.error) throw result.error
+      setInteractionsError('')
+    } catch (error) {
+      console.error('Could not update Archive reaction:', error.message)
+      setReactions((current) => {
+        const hasReaction = current.some((reaction) => (
+          reaction.photo_id === photoId
+          && reaction.type === type
+          && reaction.user_id === user.id
+        ))
+        if (existing && !hasReaction) return [...current, existing]
+        if (!existing && hasReaction) {
+          return current.filter((reaction) => (
+            !(reaction.photo_id === photoId && reaction.type === type && reaction.user_id === user.id)
+          ))
+        }
+        return current
+      })
+      setInteractionsError('Your reaction could not be saved. Please try again.')
+    } finally {
+      pendingReactionKeysRef.current.delete(key)
+      setPendingReactions(new Set(pendingReactionKeysRef.current))
+    }
+  }
+
+  const handleLogin = async () => {
+    setLoginError('')
+    setIsLoginPending(true)
+    try {
+      await signInWithDiscord()
+    } catch (error) {
+      setLoginError(error.message)
+      setIsLoginPending(false)
+    }
+  }
+
+  const slides = issues.map((issue) => ({
+    id: issue.id,
+    title: issue.username,
+    caption: <ArchiveAttribution issue={issue} showSubtext />,
+    src: issue.image_url,
+    alt: `${issue.username}'s newspaper`,
+    aspectRatio: '3 / 4',
+    extraContent: (
+      <ArchivePhotoInteractions
+        key={issue.id}
+        issue={issue}
+        reactions={reactions}
+        onToggleReaction={toggleReaction}
+        pendingReactions={pendingReactions}
+        isReady={areInteractionsReady}
+        onCommentCountChange={updateCommentCount}
+      />
+    ),
+  }))
 
   return (
     <>
@@ -222,6 +381,11 @@ export default function Archive() {
             <p role="alert">Opplasterfilteret kunne ikke lastes. Prøv igjen senere.</p>
           )}
           <div className="grid grid-archive">
+            {interactionsError && (
+              <p className="archive-interaction-error archive-grid-message" role="alert">
+                {interactionsError}
+              </p>
+            )}
             {loadState === 'loading' && (
               <div className="archive-loading-indicator" role="status" aria-live="polite">
                 <img src="/CAL_sprites/mew_LOADING.gif" alt="Mew" />
@@ -252,6 +416,37 @@ export default function Archive() {
                   <img className="newspaper" src={i.image_url} alt={`${i.username}'s newspaper`} loading="lazy" decoding="async" />
                 </button>
                 <ArchiveAttribution issue={i} />
+                <ArchiveReactionBar
+                  photoId={i.id}
+                  reactions={reactions}
+                  user={user}
+                  onToggle={toggleReaction}
+                  onLoginRequired={setLoginPromptPhotoId}
+                  pendingReactions={pendingReactions}
+                  isReady={areInteractionsReady}
+                />
+                {loginPromptPhotoId === i.id && !user && (
+                  <div className="archive-login-prompt" role="status">
+                    <span>Log in with Discord to join the fun!</span>
+                    <button
+                      type="button"
+                      className="btn small primary"
+                      onClick={handleLogin}
+                      disabled={isLoginPending}
+                    >
+                      Log in with Discord
+                    </button>
+                    {loginError && <p role="alert">{loginError}</p>}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className="archive-comment-count"
+                  onClick={(event) => openImage(event, index)}
+                  aria-label={`View ${commentCounts[i.id] ?? 0} comments on ${i.username}'s photo`}
+                >
+                  <span aria-hidden="true">💬</span> {commentCounts[i.id] ?? 0}
+                </button>
               </article>
             ))}
           </div>
