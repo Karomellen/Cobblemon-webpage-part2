@@ -2,10 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import ImageCarousel from '../components/ImageCarousel.jsx'
 import Panel from '../components/Panel.jsx'
 
-const STEPS = Array.from({ length: 5 }, (_, index) => ({
+const STEPS = [
+  'Find the big button and download the modlist, silly!',
+  'You should now have a ZIP file! Open the Minecraft tab in CurseForge and click Import.',
+  'Click "Choose zip file" and select the file you just downloaded.',
+  'Click the little Play button in the top-left corner.',
+].map((description, index) => ({
   number: index + 1,
   title: `Step ${index + 1}`,
-  description: 'Add instructions for this step.',
+  description,
   placeholderText: `Screenshot placeholder for step ${index + 1}`,
 }))
 

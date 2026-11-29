@@ -292,7 +292,7 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   border: var(--line);
   border-radius: 12px;
   
-  background: #74c6f5 url('/images/background-hd.png') center 18% / cover;
+  background: #74c6f5 url('/images/christmasbg.png') center / cover;
   overflow: hidden;
   container-type: inline-size; 
 }
@@ -755,10 +755,24 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   left: 0;
   right: 0;
   bottom: 100%;
-  height: 16px;
-  background:
-    linear-gradient(90deg, var(--brown) 0 16px, transparent 16px 32px) 0 100% / 32px 8px repeat-x,
-    linear-gradient(90deg, transparent 0 48px, var(--brown) 48px 64px) 0 100% / 80px 16px repeat-x;
+  height: 64px;
+  background: url('/images/snow-footer%20(1).svg') repeat-x bottom left;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.footer-snowman {
+  position: absolute;
+  right: calc(10% - 20px);
+  bottom: calc(100% + 30px);
+  z-index: 2;
+  width: 204px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .footer-snowman { width: 144px; }
 }
 
 

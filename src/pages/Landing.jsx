@@ -268,7 +268,7 @@ export default function Landing() {
 
       <Panel sprite="oshawott" count={2} className="team">
         <div className="team-head">
-          <p className="kicker">Behind every server, there are people</p>
+          <p className="kicker">Need support? Wondering how long to boil an egg? </p>
           <h2 className="title-lg">Need help?</h2>
         </div>
         <ProfileCards />
