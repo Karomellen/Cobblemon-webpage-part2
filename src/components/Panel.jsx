@@ -15,7 +15,7 @@ export default function Panel({ tone = 'cream', sprite, spriteUrl, spriteHref, s
       transition={{ type: 'spring', stiffness: 120, damping: 18 }}
     >
       {(sprite || spriteUrl) && (
-        <div className="gutter" aria-hidden={spriteHref ? undefined : true}>
+        <div className="gutter">
           {Array.from({ length: count }, (_, i) => {
             const image = (
               <img

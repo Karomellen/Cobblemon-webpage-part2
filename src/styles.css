@@ -245,7 +245,7 @@ body {
 }
 .stage > .panel:nth-child(odd) .gutter { right: calc(-1 * var(--gutter) - 6px); }
 .stage > .panel:nth-child(even) .gutter { left: calc(-1 * var(--gutter)); }
-.gutter img { width: 64px; image-rendering: pixelated; animation: hover-bob 1.2s steps(2, end) infinite alternate; }
+.gutter img { width: 64px; image-rendering: pixelated; animation: hover-bob 1.2s steps(2, end) infinite alternate; pointer-events: auto; }
 .gutter img:only-child { width: 92px; }
 @keyframes hover-bob { to { transform: translateY(-8px); } }
 
@@ -2006,4 +2006,27 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 @media (prefers-reduced-motion: reduce) {
   .cursor, .yes, .toast { animation: none; }
   .snow-field { display: none; }
+}
+
+.pokemon-clickable {
+  cursor: pointer !important;
+  transform-origin: center;
+}
+.pokemon-clickable[role="button"]:focus-visible {
+  outline: 3px dashed var(--red);
+  outline-offset: 3px;
+}
+.pokemon-clickable.pokemon-click-bouncing {
+  animation: pokemon-click-bounce 440ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+@keyframes pokemon-click-bounce {
+  0% { translate: 0 0; scale: var(--pokemon-click-scale-x, 1) var(--pokemon-click-scale-y, 1); }
+  27% { translate: 0 -9px; scale: calc(var(--pokemon-click-scale-x, 1) * 1.04) calc(var(--pokemon-click-scale-y, 1) * 0.96); }
+  49% { translate: 0 1px; scale: calc(var(--pokemon-click-scale-x, 1) * 0.97) calc(var(--pokemon-click-scale-y, 1) * 1.04); }
+  68% { translate: 0 -3px; scale: calc(var(--pokemon-click-scale-x, 1) * 1.015) calc(var(--pokemon-click-scale-y, 1) * 0.99); }
+  84% { translate: 0 1px; scale: calc(var(--pokemon-click-scale-x, 1) * 0.995) calc(var(--pokemon-click-scale-y, 1) * 1.01); }
+  100% { translate: 0 0; scale: var(--pokemon-click-scale-x, 1) var(--pokemon-click-scale-y, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pokemon-clickable.pokemon-click-bouncing { animation: none; }
 }
