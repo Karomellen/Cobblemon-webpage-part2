@@ -605,6 +605,18 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 
 
 .page-head p { max-width: 640px; font-size: 18px; }
+.install-intro { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.install-intro-copy { display: grid; gap: 12px; }
+.install-download {
+  flex: none;
+  background: var(--red);
+  color: var(--paper);
+  box-shadow: 4px 4px 0 #3b2a1a;
+  transition: transform 80ms linear, box-shadow 80ms linear;
+}
+.install-download:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #3b2a1a; }
+.install-download:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #3b2a1a; }
+.install-download:focus-visible { outline: 3px dashed var(--brown); outline-offset: 4px; }
 
 .announcement-empty {
   flex-direction: row;
@@ -622,6 +634,15 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 .install-steps { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .install-step { display: flex; flex-direction: column; gap: 12px; }
 .install-step h2 { font-size: 18px; }
+.install-step-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border: 2px solid #000;
+  border-radius: 8px;
+  background: #000;
+}
 .install-image-placeholder {
   display: grid;
   place-items: center;
@@ -806,6 +827,7 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 @media (prefers-reduced-motion: reduce) {
   .gutter img { animation: none; }
   .btn, .chip, .round-btn { transition: none; }
+  .install-download, .install-download:hover, .install-download:active { transform: none; }
   .archive-refresh-button.is-refreshing svg { animation: none; }
   .calendar-gift { transition: none; }
   .calendar-pokemon-art.has-sparkles::before, .calendar-pokemon-art.has-sparkles::after { animation: none; }
