@@ -16,7 +16,7 @@ const STEPS = [
     src: '/Install-Steps/Step_3.png',
   },
   {
-    description: 'Click the little Play button in the top-left corner.',
+    description: 'Click the little Play button in the top-right corner.',
     src: '/Install-Steps/Step_4.png',
   },
 ].map(({ description, src }, index) => ({
@@ -232,7 +232,7 @@ export default function Installation() {
                 onClick={(event) => openImage(event, step.number - 1)}
               >
                 {step.src ? (
-                  <img className="install-step-image" src={step.src} alt="" />
+                  <img className="install-step-image" src={step.src} alt={`${step.title} screenshot`} />
                 ) : (
                   <div className="install-image-placeholder" aria-hidden="true">
                     Screenshot placeholder

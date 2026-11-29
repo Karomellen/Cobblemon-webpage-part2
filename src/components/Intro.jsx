@@ -32,7 +32,7 @@ export default function Intro({ onDone }) {
   return (
     <main className="intro">
       <div className="book">
-        <img src="/images/minecraft-intro-page.png" alt="" />
+        <img src="/images/minecraft-intro-page.png" alt="Minecraft-style welcome book page" />
         <div className="book-text">
           <p className="book-line1">
             {line1}
@@ -49,10 +49,10 @@ export default function Intro({ onDone }) {
 
       {stage === 'achievement' && (
         <div className="toast" role="status" onAnimationEnd={onDone}>
-          <img src="/sprites/oshawott.png" alt="" />
+          <img src="/sprites/oshawott.png" alt="Oshawott" />
           <div>
             <p className="toast-title">A wild server appeared!</p>
-            <p className="toast-sub">Gotta catch em' all!</p>
+            <p className="toast-sub">Gotta catch 'em all!</p>
           </div>
         </div>
       )}

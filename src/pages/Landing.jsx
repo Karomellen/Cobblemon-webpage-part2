@@ -24,7 +24,7 @@ const EXPLORE = [
   { to: '/announcements', title: 'Announcements', text: 'Fresh news from the village, served warm!', sprite: 'pikachu' },
   { to: '/archive', title: 'Archive', text: 'Our beautiful memories together', sprite: 'furret' },
   { to: '/rules', title: 'Rules', text: 'Read these before you start your adventure!', sprite: 'rowlet' },
-  { to: '/support', title: 'Support', text: 'Stuck in the snow? Reach out and we\'ll dig you out!.', sprite: 'mudkip' },
+  { to: '/support', title: 'Support', text: 'Stuck in the snow? Reach out and we\'ll dig you out!', sprite: 'mudkip' },
 ]
 
 const OPENED_DAY_STORAGE_PREFIX = 'cobblemon-calendar-opened-day-'
@@ -156,7 +156,7 @@ function Recap() {
                 <div className="calendar-pokemon">
                   <span className={`calendar-pokemon-art${hasPokemonSparkles ? ' has-sparkles' : ''}`}>
                     {slides[step].pokemonUrl
-                      ? <a href={slides[step].pokemonUrl}>{pokemonSprite}</a>
+                      ? <a href={slides[step].pokemonUrl} target="_blank" rel="noopener noreferrer">{pokemonSprite}</a>
                       : pokemonSprite}
                   </span>
                 </div>
@@ -223,14 +223,14 @@ export default function Landing() {
           <motion.img
             className="hero-pika"
             src="/sprites/pikachu.png"
-            alt=""
+            alt="Pikachu"
             animate={{ y: [0, -14, 0] }}
             transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
           />
           <motion.img
             className="hero-rowlet"
             src="/sprites/rowlet.png"
-            alt=""
+            alt="Rowlet"
             animate={{ rotate: [-6, 6, -6] }}
             transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
           />
@@ -257,7 +257,7 @@ export default function Landing() {
           {EXPLORE.map((e) => (
             <motion.div key={e.to} whileHover={{ y: -6 }} whileTap={{ scale: 0.97 }}>
               <Link to={e.to} className="card explore">
-                <img src={spriteSrc(e.sprite)} alt="" />
+                <img src={spriteSrc(e.sprite)} alt={`${e.title} Pokémon sprite`} />
                 <h3>{e.title}</h3>
                 <p>{e.text}</p>
               </Link>
@@ -266,10 +266,10 @@ export default function Landing() {
         </div>
       </Panel>
 
-      <Panel sprite="oshawott" count={2} className="team">
+      <Panel sprite="oshawott" className="team home-team team-centered">
         <div className="team-head">
-          <p className="kicker">Need support? Wondering how long to boil an egg? </p>
           <h2 className="title-lg">Need help?</h2>
+          <p className="kicker">Need support? Wondering how long to boil an egg?</p>
         </div>
         <ProfileCards />
       </Panel>

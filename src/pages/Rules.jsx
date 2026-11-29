@@ -22,7 +22,7 @@ export default function Rules() {
                   {typeof rule === 'string' ? rule : (
                     <>
                       {rule.before}
-                      <a href={rule.url} target="_blank" rel="noreferrer">{rule.mention}</a>
+                      <a href={rule.url} target="_blank" rel="noopener noreferrer">{rule.mention}</a>
                       {rule.after}
                     </>
                   )}

@@ -1,5 +1,6 @@
+import { useEffect } from 'react'
 import { MotionConfig } from 'motion/react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import Hearts from './Hearts.jsx'
 import StatusBar from './StatusBar.jsx'
 import { SERVER_NAME, SERVER_PART, STATUS_ENABLED } from '../config.js'
@@ -13,14 +14,27 @@ const NAV = [
   { to: '/install', label: 'Install' },
 ]
 
-export default function Layout() {
-  return (
+const PAGE_TITLES = {
+  '/home': 'Home | Cobblemon Part 2',
+  '/announcements': 'Announcements | Cobblemon Part 2',
+  '/archive': 'Archive | Cobblemon Part 2',
+  '/rules': 'Rules | Cobblemon Part 2',
+  '/support': 'Support | Cobblemon Part 2',
+  '/install': 'Install | Cobblemon Part 2',
+}
 
+export default function Layout() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[pathname] ?? 'Cobblemon Part 2'
+  }, [pathname])
+
+  return (
     <MotionConfig reducedMotion="user">
       <div className="site">
         {STATUS_ENABLED && <StatusBar />}
 
-        {}
         <header className="hud">
           <Link to="/home" className="hud-brand">
             <Hearts />
@@ -41,8 +55,8 @@ export default function Layout() {
         </main>
 
         <footer className="footer">
-          <p>Fan-made server. Not an official Minecraft, Pokémon or Cobblemon product.</p> 
-          <Link to="https://pokemondb.net/sprites" className="btn">Pokémon sprites</Link>
+          <p>Fan-made server. Not an official Minecraft, Pokémon or Cobblemon product.</p>
+          <a href="https://pokemondb.net/sprites" className="btn" target="_blank" rel="noopener noreferrer">Pokémon sprites</a>
           <Link to="/?intro=replay" className="btn">Replay intro</Link>
           <img src="/images/snowman.svg" alt="" aria-hidden="true" className="footer-snowman" />
         </footer>

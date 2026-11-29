@@ -12,5 +12,5 @@ export const INTRO = {
 
 export const PROFILES = [
   { handle: '@Bambooskies', role: 'Regional admin of the Cobblemon server', url: 'https://discord.com/users/111543732397940736', sprite: 'raichu' },
-  { handle: '@Karomell', role: 'Assistent to the regional admin', url: 'https://discord.com/users/391377534442536970', sprite: 'sprigatito' },
+  { handle: '@Karomell', role: 'Assistant to the regional admin', url: 'https://discord.com/users/391377534442536970', sprite: 'sprigatito' },
 ]

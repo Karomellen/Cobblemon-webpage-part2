@@ -10,12 +10,12 @@ export default function ProfileCards() {
       {PROFILES.map((p, i) => (
         <motion.article key={p.handle} className="profile" whileHover={{ y: -8, rotate: i % 2 ? 1.5 : -1.5 }}>
           <div className="portrait">
-            <img src={spriteSrc(p.sprite ?? SPRITES[i % SPRITES.length])} alt="" />
+            <img src={spriteSrc(p.sprite ?? SPRITES[i % SPRITES.length])} alt={`${p.sprite ?? SPRITES[i % SPRITES.length]} Pokémon sprite for ${p.handle}`} />
           </div>
           <h3 className="handle">{p.handle}</h3>
           <p className="role">{p.role}</p>
           {p.url && (
-            <a className="btn small" href={p.url} target="_blank" rel="noreferrer">
+            <a className="btn small" href={p.url} target="_blank" rel="noopener noreferrer">
               Discord profile
             </a>
           )}

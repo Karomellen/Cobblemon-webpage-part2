@@ -39,7 +39,7 @@ function ArchiveAttribution({ issue, showSubtext = false }) {
             <a
               href={`https://discord.com/users/${encodeURIComponent(issue.uploader_discord_id)}`}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
             >
               {uploaderName}
             </a>
@@ -218,7 +218,7 @@ export default function Archive() {
           <div className="grid grid-archive">
             {loadState === 'loading' && (
               <div className="archive-loading-indicator" role="status" aria-live="polite">
-                <img src="/CAL_sprites/mew_LOADING.gif" alt="" />
+                <img src="/CAL_sprites/mew_LOADING.gif" alt="Mew" />
                 <span>Please hold, Mew is fetching some stuff :3</span>
               </div>
             )}
@@ -232,7 +232,7 @@ export default function Archive() {
                   aria-label={`Enlarge ${i.username}'s newspaper`}
                   onClick={(event) => openImage(event, index)}
                 >
-                  <img className="newspaper" src={i.image_url} alt="" loading="lazy" decoding="async" />
+                  <img className="newspaper" src={i.image_url} alt={`${i.username}'s newspaper`} loading="lazy" decoding="async" />
                 </button>
                 <ArchiveAttribution issue={i} />
               </article>

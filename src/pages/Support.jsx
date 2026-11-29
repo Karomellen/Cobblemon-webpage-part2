@@ -10,10 +10,10 @@ export default function Support() {
         <p>Stuck, confused or found a bug? Reach us on Discord, or check the common questions first.</p>
       </Panel>
 
-      <Panel sprite="oshawott" count={2} className="team">
+      <Panel sprite="oshawott" count={2} className="team support-team team-centered">
         <div className="team-head">
-          <p className="kicker">Dont be shy :3</p>
           <h2 className="title-lg">Talk to us</h2>
+          <p className="kicker">Don't be shy :3</p>
         </div>
         <ProfileCards />
       </Panel>
