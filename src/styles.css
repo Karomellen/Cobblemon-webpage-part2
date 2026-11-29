@@ -667,6 +667,13 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 .announcement-list { display: grid; gap: 20px; }
 .announcement-card { display: grid; gap: 12px; }
 .announcement-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.announcement-card-actions { display: flex; align-items: center; gap: 10px; }
+.announcement-delete-button { display: grid; place-items: center; width: 34px; height: 34px; padding: 5px; border: 2px solid var(--brown); border-radius: 7px; background: var(--yellow-light); color: var(--brown); box-shadow: 3px 3px 0 var(--brown); transition: transform 80ms linear, box-shadow 80ms linear; }
+.announcement-delete-button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--brown); }
+.announcement-delete-button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--brown); }
+.announcement-delete-button:focus-visible { outline: 3px dashed var(--red); outline-offset: 3px; }
+.announcement-delete-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
+.announcement-delete-confirm { display: grid; gap: 10px; padding: 14px; border: 2px dashed var(--brown); border-radius: 8px; background: var(--inset); }
 .announcement-category { color: var(--brown); }
 .announcement-category.modpack { background: var(--blue-soft); }
 .announcement-category.events { background: var(--orange); }
@@ -1082,6 +1089,8 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   .calendar-gift:hover, .calendar-gift:active, .lightbox-close:hover, .lightbox-close:active,
   .lightbox-arrow:hover, .lightbox-arrow:active { transform: none; }
   .calendar-gift, .lightbox-close, .lightbox-arrow { transition: none; }
+  .announcement-delete-button { transition: none; }
+  .announcement-delete-button:hover, .announcement-delete-button:active { transform: none; }
   .install-download, .install-download:hover, .install-download:active { transform: none; }
   .step-five-password.is-shaking { animation: none; }
   .step-five-panel.is-unlocking { animation: none; }

@@ -43,7 +43,7 @@ create table if not exists public.announcements (
 );
 
 alter table public.announcements enable row level security;
-grant select, insert on table public.announcements to service_role;
+grant select, insert, delete on table public.announcements to service_role;
 
 insert into public.announcements (category, title, body, signature, created_at)
 select initial.category, initial.title, initial.body, initial.signature, initial.created_at

@@ -99,6 +99,9 @@ export default function Announcements() {
   const [loadError, setLoadError] = useState('')
   const [isFormOpen, setIsFormOpen] = useState(false)
   const loadControllerRef = useRef(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const [deleteError, setDeleteError] = useState('')
+  const [deletingId, setDeletingId] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -145,6 +148,25 @@ export default function Announcements() {
     setIsFormOpen(false)
   }
 
+  const deleteAnnouncement = async (id) => {
+    setDeleteError('')
+    setDeletingId(id)
+    try {
+      const response = await fetch(`${API}?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Announcement could not be deleted.')
+      setAnnouncements((current) => current.filter((announcement) => announcement.id !== id))
+      setConfirmDeleteId(null)
+    } catch (error) {
+      setDeleteError(error.message)
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   return (
     <>
       <Panel
@@ -188,13 +210,58 @@ export default function Announcements() {
                   <span className={`tag small announcement-category ${CATEGORY_CLASSES[announcement.category] ?? ''}`}>
                     {announcement.category}
                   </span>
-                  <time className="muted" dateTime={announcement.created_at}>
-                    {formatDate(announcement.created_at)}
-                  </time>
+                  <div className="announcement-card-actions">
+                    <time className="muted" dateTime={announcement.created_at}>
+                      {formatDate(announcement.created_at)}
+                    </time>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        className="announcement-delete-button"
+                        aria-label={`Delete ${announcement.title}`}
+                        title="Delete announcement"
+                        onClick={() => {
+                          setConfirmDeleteId(announcement.id)
+                          setDeleteError('')
+                        }}
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <h2 className="announcement-title">{announcement.title}</h2>
                 <p className="announcement-body">{announcement.body}</p>
                 <p className="announcement-signature">{announcement.signature}</p>
+                {isAdmin && confirmDeleteId === announcement.id && (
+                  <div className="announcement-delete-confirm" role="group" aria-label="Confirm announcement deletion">
+                    <p>Are you sure you want to delete this announcement?</p>
+                    <div className="announcement-form-actions">
+                      <button
+                        type="button"
+                        className="btn small primary"
+                        onClick={() => deleteAnnouncement(announcement.id)}
+                        disabled={deletingId === announcement.id}
+                      >
+                        {deletingId === announcement.id ? 'Deleting…' : 'Delete'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn small"
+                        onClick={() => {
+                          setConfirmDeleteId(null)
+                          setDeleteError('')
+                        }}
+                        disabled={deletingId === announcement.id}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                    {deleteError && <p className="admin-form-error" role="alert">{deleteError}</p>}
+                  </div>
+                )}
               </article>
             ))}
           </div>

@@ -108,6 +108,21 @@ test('announcement creation rejects requests without an admin session', async ()
   assert.deepEqual(JSON.parse(response.body), { error: 'Admin login is required.' })
 })
 
+test('announcement deletion rejects requests without an admin session', async () => {
+  const response = await announcementsHandler({
+    httpMethod: 'DELETE',
+    rawUrl: 'https://cobblemon.example/api/announcements?id=00000000-0000-0000-0000-000000000001',
+    headers: {
+      origin: 'https://cobblemon.example',
+      host: 'cobblemon.example',
+    },
+    queryStringParameters: { id: '00000000-0000-0000-0000-000000000001' },
+  })
+
+  assert.equal(response.statusCode, 401)
+  assert.deepEqual(JSON.parse(response.body), { error: 'Admin login is required.' })
+})
+
 test('admin request requires a valid signed cookie', () => {
   const originalSecret = process.env.ADMIN_SESSION_SECRET
   process.env.ADMIN_SESSION_SECRET = 'test-session-secret'

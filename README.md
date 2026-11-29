@@ -34,7 +34,7 @@ Apply `supabase/schema.sql` in the Supabase SQL editor to create the announcemen
 - `SUPABASE_URL`: the Supabase project URL.
 - `SUPABASE_SERVICE_ROLE_KEY`: the Supabase service-role key. Keep it private; Functions use it to access the announcements table.
 
-The public announcement list is served by a Netlify Function. Admin creation requires a valid signed, HttpOnly cookie. The existing `VITE_API_BASE` remains for the separately hosted archive/status API.
+The public announcement list is served by a Netlify Function. Admin creation and deletion require a valid signed, HttpOnly cookie. The existing `VITE_API_BASE` remains for the separately hosted archive/status API.
 
 Run `npm test` for admin authentication, announcement validation, and archive tests.
 ## Credits
