@@ -3,7 +3,7 @@ import ImageCarousel from '../components/ImageCarousel.jsx'
 import Panel from '../components/Panel.jsx'
 
 const STEPS = [
-  { description: 'Find the big red button and download the modlist, silly!' },
+  { description: 'Find the big red button and download the modlist, silly!', src: '/Install-Steps/Step_1.png' },
   {
     description: 'You should now have a ZIP file! Open the Minecraft tab in CurseForge and click Import.',
     src: '/Install-Steps/Step_2.png',
@@ -23,6 +23,13 @@ const STEPS = [
   src,
   placeholderText: `Screenshot placeholder for step ${index + 1}`,
 }))
+
+const SKIN_STEPS = [
+  { title: 'Visit Skindex', description: 'Head to Skindex to find or create a skin.', href: 'https://www.minecraftskins.com/' },
+  { title: 'Open Editor', description: 'Click Editor and upload your current skin.' },
+  { title: 'Paint Skin', description: 'Use the brush and color tools to make it yours.' },
+  { title: 'Upload Skin', description: 'Download the .png and add it in the Minecraft Launcher under Skins.' },
+]
 
 export default function Installation() {
   const [viewerIndex, setViewerIndex] = useState(null)
@@ -79,6 +86,32 @@ export default function Installation() {
                 )}
               </button>
               <p>{step.description}</p>
+            </article>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel className="skin-tutorial-panel">
+        <div className="skin-tutorial-heading">
+          <div className="skin-tutorial-heading-copy">
+            <h2>Bonus Tip</h2>
+            <p>How to change your skin in Minecraft</p>
+          </div>
+          <a className="btn small install-download skin-skindex-link" href={SKIN_STEPS[0].href} target="_blank" rel="noopener noreferrer">
+            Visit Skindex
+          </a>
+        </div>
+        <div className="skin-tutorial-flow">
+          {SKIN_STEPS.map((step, index) => (
+            <article key={step.title} className="card skin-step-card">
+              <img
+                className="skin-step-image"
+                src={`/skin_tut/Step${index + 1}_skin.png`}
+                alt={`Screenshot for step ${index + 1}: ${step.title}`}
+              />
+              <span className="skin-step-number">{`STEP ${index + 1}`}</span>
+              <h3>{step.title}</h3>
+              <p className="skin-step-description">{step.description}</p>
             </article>
           ))}
         </div>

@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import Panel from '../components/Panel.jsx'
 import ProfileCards from '../components/ProfileCards.jsx'
-import { SERVER_NAME, SERVER_PART } from '../config.js'
 import { spriteSrc } from '../sprites.js'
 import { CHRISTMAS_CALENDAR } from '../data/christmasCalendar.js'
 
@@ -217,8 +216,9 @@ export default function Landing() {
       <Panel sprite="mudkip" count={3} className="hero">
         <div className="hero-screen">
           <h1 className="mega">
-            <span>{SERVER_NAME}</span>
-            <span>{SERVER_PART}</span>
+            <span>A VERY</span>
+            <span>COBBLEMON</span>
+            <span>CHRISTMAS</span>
           </h1>
           <motion.img
             className="hero-pika"
