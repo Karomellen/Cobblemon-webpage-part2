@@ -28,8 +28,8 @@ export async function handler(event) {
     }
   }
 
-  if (!['POST', 'DELETE'].includes(event.httpMethod)) {
-    return jsonResponse(405, { error: 'Method not allowed.' }, { Allow: 'GET, POST, DELETE' })
+  if (!['POST', 'PUT', 'DELETE'].includes(event.httpMethod)) {
+    return jsonResponse(405, { error: 'Method not allowed.' }, { Allow: 'GET, POST, PUT, DELETE' })
   }
   if (!isSameOriginRequest(event)) return jsonResponse(403, { error: 'Request origin is not allowed.' })
   if (!isAdminRequest(event)) return jsonResponse(401, { error: 'Admin login is required.' })
@@ -56,11 +56,33 @@ export async function handler(event) {
     }
   }
 
+  const id = event.queryStringParameters?.id
+  if (event.httpMethod === 'PUT' && (typeof id !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id))) {
+    return jsonResponse(400, { error: 'A valid announcement ID is required.' })
+  }
+
   const parsed = parseJsonBody(event)
   if (!parsed.ok) return jsonResponse(400, { error: 'Request body must be valid JSON.' })
 
   const { announcement, error: validationError } = validateAnnouncement(parsed.value)
   if (validationError) return jsonResponse(400, { error: validationError })
+
+  if (event.httpMethod === 'PUT') {
+    try {
+      const { data, error } = await createStore()
+        .from('announcements')
+        .update(announcement)
+        .eq('id', id)
+        .select('id, category, title, body, signature, created_at')
+        .maybeSingle()
+      if (error) throw error
+      if (!data) return jsonResponse(404, { error: 'Announcement was not found.' })
+      return jsonResponse(200, data)
+    } catch (error) {
+      console.error('Could not update announcement:', error.message)
+      return jsonResponse(503, { error: 'Announcement could not be updated.' })
+    }
+  }
 
   try {
     const { data, error } = await createStore()

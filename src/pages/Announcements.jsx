@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react'
+import Chips from '../components/Chips.jsx'
 import Panel from '../components/Panel.jsx'
 import { AdminContext } from '../components/AdminContext.jsx'
 
@@ -7,6 +8,10 @@ const CATEGORIES = [
   { value: 'Modpack changes', className: 'modpack' },
   { value: 'Events', className: 'events' },
   { value: 'Nice to know', className: 'nice-to-know' },
+]
+const FILTERS = [
+  { id: 'all', label: 'All' },
+  ...CATEGORIES.map(({ value }) => ({ id: value, label: value })),
 ]
 const CATEGORY_CLASSES = Object.fromEntries(CATEGORIES.map(({ value, className }) => [value, className]))
 
@@ -22,11 +27,11 @@ function formatDate(value) {
     : new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(date)
 }
 
-function AnnouncementForm({ onCancel, onSubmit }) {
-  const [category, setCategory] = useState('')
-  const [title, setTitle] = useState('')
-  const [text, setText] = useState('')
-  const [signature, setSignature] = useState('')
+function AnnouncementForm({ initialAnnouncement, onCancel, onSubmit }) {
+  const [category, setCategory] = useState(initialAnnouncement?.category ?? '')
+  const [title, setTitle] = useState(initialAnnouncement?.title ?? '')
+  const [text, setText] = useState(initialAnnouncement?.body ?? '')
+  const [signature, setSignature] = useState(initialAnnouncement?.signature ?? '')
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const wordCount = countWords(text)
@@ -84,7 +89,7 @@ function AnnouncementForm({ onCancel, onSubmit }) {
       {error && <p className="admin-form-error" role="alert">{error}</p>}
       <div className="announcement-form-actions">
         <button type="submit" className="btn primary" disabled={!isValid || wordCount > 500 || isSubmitting}>
-          {isSubmitting ? 'Posting…' : 'Post announcement'}
+          {isSubmitting ? 'Saving…' : initialAnnouncement ? 'Save changes' : 'Post announcement'}
         </button>
         <button type="button" className="btn" onClick={onCancel} disabled={isSubmitting}>Cancel</button>
       </div>
@@ -99,9 +104,14 @@ export default function Announcements() {
   const [loadError, setLoadError] = useState('')
   const [isFormOpen, setIsFormOpen] = useState(false)
   const loadControllerRef = useRef(null)
+  const [categoryFilter, setCategoryFilter] = useState('all')
+  const [editingId, setEditingId] = useState(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
   const [deleteError, setDeleteError] = useState('')
   const [deletingId, setDeletingId] = useState(null)
+  const visibleAnnouncements = announcements.filter(
+    (announcement) => categoryFilter === 'all' || announcement.category === categoryFilter,
+  )
 
   useEffect(() => {
     const controller = new AbortController()
@@ -129,23 +139,29 @@ export default function Announcements() {
     }
   }, [])
 
-  const addAnnouncement = async (announcement) => {
-    const response = await fetch(API, {
-      method: 'POST',
+  const saveAnnouncement = async (announcement, id = null) => {
+    const url = id ? `${API}?id=${encodeURIComponent(id)}` : API
+    const response = await fetch(url, {
+      method: id ? 'PUT' : 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(announcement),
     })
     const data = await response.json()
-    if (!response.ok) throw new Error(data.error || 'Announcement could not be saved.')
+    if (!response.ok) {
+      throw new Error(data.error || `Announcement could not be ${id ? 'updated' : 'saved'}.`)
+    }
     loadControllerRef.current?.abort()
     loadControllerRef.current = null
-    setAnnouncements((current) => [data, ...current].sort(
-      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
-    ))
+    setAnnouncements((current) => (
+      id
+        ? current.map((item) => item.id === id ? data : item)
+        : [data, ...current]
+    ).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()))
     setLoadError('')
     setLoadState('loaded')
     setIsFormOpen(false)
+    setEditingId(null)
   }
 
   const deleteAnnouncement = async (id) => {
@@ -175,20 +191,33 @@ export default function Announcements() {
         className="page-head"
       >
         <h1>Announcements</h1>
+        <Chips label="Category:" options={FILTERS} value={categoryFilter} onChange={setCategoryFilter} />
       </Panel>
 
       <Panel className="announcements-content">
         {isAdmin && !isFormOpen && (
           <div className="announcement-admin-actions">
-            <button type="button" className="btn primary" onClick={() => setIsFormOpen(true)}>
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => {
+                setEditingId(null)
+                setIsFormOpen(true)
+              }}
+            >
               Add announcement
             </button>
           </div>
         )}
         {isAdmin && isFormOpen && (
           <AnnouncementForm
-            onCancel={() => setIsFormOpen(false)}
-            onSubmit={addAnnouncement}
+            key={editingId ?? 'new-announcement'}
+            initialAnnouncement={announcements.find((item) => item.id === editingId)}
+            onCancel={() => {
+              setIsFormOpen(false)
+              setEditingId(null)
+            }}
+            onSubmit={(announcement) => saveAnnouncement(announcement, editingId)}
           />
         )}
         {loadState === 'loading' && <p className="announcement-status" role="status">Loading announcements…</p>}
@@ -204,7 +233,7 @@ export default function Announcements() {
         )}
         {loadState === 'loaded' && announcements.length > 0 && (
           <div className="announcement-list">
-            {announcements.map((announcement) => (
+            {visibleAnnouncements.map((announcement) => (
               <article key={announcement.id} className="card announcement-card">
                 <div className="announcement-card-top">
                   <span className={`tag small announcement-category ${CATEGORY_CLASSES[announcement.category] ?? ''}`}>
@@ -215,20 +244,32 @@ export default function Announcements() {
                       {formatDate(announcement.created_at)}
                     </time>
                     {isAdmin && (
-                      <button
-                        type="button"
-                        className="announcement-delete-button"
-                        aria-label={`Delete ${announcement.title}`}
-                        title="Delete announcement"
-                        onClick={() => {
-                          setConfirmDeleteId(announcement.id)
-                          setDeleteError('')
-                        }}
-                      >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" />
-                        </svg>
-                      </button>
+                      <div className="announcement-admin-actions">
+                        <button
+                          type="button"
+                          className="btn small"
+                          onClick={() => {
+                            setEditingId(announcement.id)
+                            setIsFormOpen(true)
+                          }}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="announcement-delete-button"
+                          aria-label={`Delete ${announcement.title}`}
+                          title="Delete announcement"
+                          onClick={() => {
+                            setConfirmDeleteId(announcement.id)
+                            setDeleteError('')
+                          }}
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" />
+                          </svg>
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -264,6 +305,9 @@ export default function Announcements() {
                 )}
               </article>
             ))}
+            {visibleAnnouncements.length === 0 && (
+              <p className="announcement-status">No announcements in this category yet.</p>
+            )}
           </div>
         )}
       </Panel>
