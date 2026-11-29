@@ -1153,9 +1153,52 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   .archive-comment-login-box { cursor: pointer; }
   .archive-uploader .calendar-avatar { display: block; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-  .archive-image-viewer .lightbox-close { width: 40px; height: 40px; padding: 0; font-size: 24px; }
+  .archive-image-viewer .lightbox-close { width: 40px; height: 40px; padding: 0; overflow: hidden; font-size: 0; }
+  .archive-image-viewer .lightbox-close::before,
+  .archive-image-viewer .lightbox-close::after { position: absolute; top: 50%; left: 50%; width: 20px; height: 4px; border-radius: 1px; background: var(--brown); content: ''; }
+  .archive-image-viewer .lightbox-close::before { transform: translate(-50%, -50%) rotate(45deg); }
+  .archive-image-viewer .lightbox-close::after { transform: translate(-50%, -50%) rotate(-45deg); }
   .archive-image-viewer .lightbox-extra-content { display: flex; justify-content: center; width: 100%; padding: 0 4px 8px; }
-  .archive-image-viewer .lightbox-figure { gap: 10px; }
+  .archive-image-viewer .lightbox-figure { gap: 10px; margin-right: 8px; scrollbar-color: var(--yellow) var(--inset); scrollbar-width: auto; }
+  .archive-image-viewer .lightbox-figure::-webkit-scrollbar { width: 20px; }
+  .archive-image-viewer .lightbox-figure::-webkit-scrollbar-track { border: 3px solid var(--brown); border-radius: 8px; background: var(--inset); }
+  .archive-image-viewer .lightbox-figure::-webkit-scrollbar-thumb {
+    margin: 2px;
+    border: 3px solid var(--brown);
+    border-radius: 7px;
+    background-color: var(--yellow);
+    background-image: repeating-linear-gradient(to bottom, var(--brown) 0 2px, transparent 2px 5px);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 10px 14px;
+    box-shadow: 2px 2px 0 var(--brown);
+  }
+  .archive-image-viewer .lightbox-figure::-webkit-scrollbar-thumb:hover { background-color: var(--orange); }
+  .archive-image-viewer .lightbox-figure::-webkit-scrollbar-thumb:active { background-color: var(--yellow-dark); }
+  .archive-image-viewer .lightbox-figure::-webkit-scrollbar-button:double-button,
+  .archive-image-viewer .lightbox-figure::-webkit-scrollbar-button:single-button:horizontal { display: none; }
+  .archive-image-viewer .lightbox-figure::-webkit-scrollbar-button:single-button:vertical:decrement,
+  .archive-image-viewer .lightbox-figure::-webkit-scrollbar-button:single-button:vertical:increment {
+    display: block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid var(--brown);
+    background-color: var(--yellow);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 12px 12px;
+    box-shadow: 2px 2px 0 var(--brown);
+  }
+  .archive-image-viewer .lightbox-figure::-webkit-scrollbar-button:single-button:vertical:decrement {
+    border-radius: 8px 8px 4px 4px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2 14 13H2Z' fill='%23fffbea' stroke='%233b2a1a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .archive-image-viewer .lightbox-figure::-webkit-scrollbar-button:single-button:vertical:increment {
+    border-radius: 4px 4px 8px 8px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 3H14L8 14Z' fill='%23fffbea' stroke='%233b2a1a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .archive-image-viewer .lightbox-figure::-webkit-scrollbar-button:single-button:hover { background-color: var(--orange); }
+  .archive-image-viewer .lightbox-figure::-webkit-scrollbar-button:single-button:active { background-color: var(--yellow-dark); }
   .archive-image-viewer .archive-reactions { justify-content: center; }
 
   @media (max-width: 600px) {
