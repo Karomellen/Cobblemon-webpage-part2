@@ -1229,6 +1229,647 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   .btn:hover, .btn:active, .chip:hover, .chip:active, .round-btn:hover, .round-btn:active,
   .calendar-gift:hover, .calendar-gift:active, .lightbox-close:hover, .lightbox-close:active,
   .lightbox-arrow:hover, .lightbox-arrow:active { transform: none; }
+
+}
+
+  .fidget-widget {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 45;
+    width: min(260px, calc(100vw - 32px));
+    font-family: var(--body);
+  }
+  .fidget-toggle-button,
+  .fidget-icon-button,
+  .fidget-close-button,
+  .fidget-text-button,
+  .fidget-snowball-button,
+  .fidget-bubble,
+  .fidget-switch,
+  .fidget-confetti-button {
+    border: 3px solid var(--brown);
+    color: var(--brown);
+    font-family: var(--display);
+    font-weight: 700;
+  }
+  .fidget-toggle-button {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: var(--paper);
+    box-shadow: var(--shadow-sm);
+    font-size: 11px;
+    text-transform: uppercase;
+    transition: transform 80ms linear, box-shadow 80ms linear;
+  }
+  .fidget-toggle-button:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--brown); }
+  .fidget-toggle-button:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--brown); }
+  .fidget-panel {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 12px);
+    display: flex;
+    flex-direction: column;
+    width: 260px;
+    max-height: min(70vh, 620px);
+    overflow: hidden;
+    border: 3px solid var(--brown);
+    border-radius: 12px;
+    background: var(--cream);
+    box-shadow: var(--shadow);
+    transform-origin: bottom right;
+    animation: fidget-panel-in 150ms ease-out both;
+  }
+  .fidget-panel-header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 42px;
+    padding: 6px 8px 6px 12px;
+    border-bottom: 2px solid var(--brown);
+    background: var(--yellow-light);
+  }
+  .fidget-panel-header h2 {
+    font: 700 10px/1.4 var(--display);
+    text-transform: uppercase;
+  }
+  .fidget-panel-header-actions { display: flex; align-items: center; gap: 6px; }
+  .fidget-icon-button,
+  .fidget-close-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 28px;
+    height: 26px;
+    padding: 2px 4px;
+    border-width: 2px;
+    border-radius: 5px;
+    background: var(--paper);
+    box-shadow: 2px 2px 0 var(--brown);
+    font-size: 8px;
+  }
+  .fidget-close-button { width: 26px; padding: 0; font: 700 18px/1 var(--body); }
+  .fidget-icon-button:active,
+  .fidget-close-button:active { transform: translate(2px, 2px); box-shadow: none; }
+  .fidget-panel-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    padding: 12px;
+  }
+  .fidget-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 9px;
+    border: 2px solid var(--brown);
+    border-radius: 8px;
+    background: var(--paper);
+  }
+  .fidget-item h3 {
+    margin: 0;
+    font: 700 9px/1.4 var(--display);
+    text-transform: uppercase;
+  }
+  .fidget-item-heading,
+  .fidget-range-label,
+  .fidget-switch-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .fidget-text-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: 700 9px var(--display);
+    text-decoration: underline;
+  }
+  .fidget-snowball-count { color: var(--muted); font: 9px var(--body); }
+  .fidget-snowball-button {
+    position: relative;
+    display: grid;
+    width: 100%;
+    min-height: 108px;
+    place-items: center;
+    overflow: hidden;
+    padding: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: radial-gradient(ellipse at 50% 100%, rgba(105, 156, 184, 0.22), transparent 58%);
+    cursor: pointer;
+    touch-action: none;
+  }
+  .fidget-snowball-button:disabled { cursor: default; opacity: 1; }
+  .fidget-snowball {
+    position: relative;
+    display: block;
+    width: 58px;
+    height: 58px;
+    border: 2px solid rgba(98, 141, 168, 0.55);
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 25%, #fff 0 12%, #f8fdff 31%, #d7eff8 70%, #b4d7e6 100%);
+    box-shadow: inset -6px -8px 10px rgba(81, 132, 157, 0.22), inset 5px 5px 9px rgba(255, 255, 255, 0.9), 3px 5px 0 rgba(59, 42, 26, 0.22);
+    transform-origin: center bottom;
+    transition: transform 55ms linear;
+  }
+  .fidget-snowball.is-squishing { animation: fidget-snowball-jelly 620ms cubic-bezier(0.18, 0.78, 0.25, 1); }
+  .fidget-snowball > i {
+    position: absolute;
+    top: 24px;
+    width: 4px;
+    height: 5px;
+    border-radius: 1px;
+    background: var(--brown);
+  }
+  .fidget-snowball > i:first-child { left: 18px; }
+  .fidget-snowball > i:nth-child(2) { right: 18px; }
+  .fidget-snowball > b {
+    position: absolute;
+    top: 29px;
+    left: 29px;
+    width: 12px;
+    height: 5px;
+    background: var(--orange);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  .fidget-snowball-caption {
+    position: absolute;
+    bottom: 1px;
+    color: var(--muted);
+    font: 8px var(--display);
+    text-transform: uppercase;
+  }
+  .fidget-snow-puff {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    width: var(--snow-puff-size);
+    height: var(--snow-puff-size);
+    border: 1px solid rgba(98, 141, 168, 0.5);
+    border-radius: 1px;
+    background: #e4f6fc;
+    pointer-events: none;
+    animation: fidget-snow-puff 540ms ease-out both;
+  }
+  .fidget-snowman {
+    position: relative;
+    display: block;
+    width: 62px;
+    height: 66px;
+    animation: fidget-snowman-pop 420ms cubic-bezier(0.16, 1.4, 0.35, 1) both;
+  }
+  .fidget-snowman-head,
+  .fidget-snowman-body {
+    position: absolute;
+    left: 50%;
+    border: 2px solid rgba(98, 141, 168, 0.6);
+    border-radius: 50%;
+    background: radial-gradient(circle at 33% 24%, #fff 0 14%, #e8f7fc 68%, #c4e1ed 100%);
+    box-shadow: inset -3px -4px 5px rgba(81, 132, 157, 0.2), 2px 3px 0 rgba(59, 42, 26, 0.2);
+    transform: translateX(-50%);
+  }
+  .fidget-snowman-head { top: 0; z-index: 1; width: 30px; height: 30px; }
+  .fidget-snowman-body { bottom: 0; width: 46px; height: 43px; }
+  .fidget-snowman-head i {
+    position: absolute;
+    top: 11px;
+    width: 3px;
+    height: 4px;
+    background: var(--brown);
+  }
+  .fidget-snowman-head i:first-child { left: 8px; }
+  .fidget-snowman-head i:nth-child(2) { right: 8px; }
+  .fidget-snowman-head b {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    width: 9px;
+    height: 4px;
+    background: var(--orange);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  .fidget-snowman-arm {
+    position: absolute;
+    top: 39px;
+    z-index: 2;
+    width: 20px;
+    height: 3px;
+    background: #73563c;
+  }
+  .fidget-snowman-arm-left { left: 1px; transform: rotate(-24deg); }
+  .fidget-snowman-arm-right { right: 1px; transform: rotate(24deg); }
+  .fidget-bubbles { display: flex; justify-content: center; gap: 12px; padding: 4px; }
+  .fidget-bubble {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--yellow-light);
+    box-shadow: 3px 3px 0 var(--brown), inset -3px -3px 0 rgba(59, 42, 26, 0.13);
+    transition: transform 90ms ease, box-shadow 90ms ease, background-color 90ms ease;
+  }
+  .fidget-bubble.is-popped {
+    transform: translate(3px, 3px);
+    background: var(--yellow-dark);
+    box-shadow: inset 3px 3px 0 rgba(59, 42, 26, 0.2);
+  }
+  .fidget-switch-item { flex-direction: row; }
+  .fidget-switch {
+    position: relative;
+    width: 58px;
+    height: 30px;
+    padding: 3px;
+    border-radius: 7px;
+    background: var(--inset);
+    box-shadow: inset 2px 2px 0 rgba(59, 42, 26, 0.16);
+  }
+  .fidget-switch span {
+    display: block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--brown);
+    border-radius: 4px;
+    background: var(--paper);
+    box-shadow: 2px 2px 0 var(--brown);
+    transition: transform 220ms cubic-bezier(0.2, 1.7, 0.5, 1);
+  }
+  .fidget-switch.is-on { background: var(--yellow); }
+  .fidget-switch.is-on span { transform: translateX(25px); }
+  .fidget-range-label { font: 9px var(--display); }
+  .fidget-range-label output { min-width: 26px; text-align: right; }
+  .fidget-range {
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+  .fidget-range::-webkit-slider-runnable-track {
+    height: 9px;
+    border: 2px solid var(--brown);
+    border-radius: 5px;
+    background: linear-gradient(to right, var(--yellow) 0 var(--fidget-range-fill, 50%), var(--inset) var(--fidget-range-fill, 50%) 100%);
+  }
+  .fidget-range::-moz-range-track {
+    height: 5px;
+    border: 2px solid var(--brown);
+    border-radius: 5px;
+    background: var(--inset);
+  }
+  .fidget-range::-moz-range-progress { height: 5px; background: var(--yellow); }
+  .fidget-range::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    appearance: none;
+    border: 3px solid var(--brown);
+    border-radius: 5px;
+    background: var(--yellow);
+    box-shadow: 2px 2px 0 var(--brown);
+  }
+  .fidget-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--brown);
+    border-radius: 5px;
+    background: var(--yellow);
+    box-shadow: 2px 2px 0 var(--brown);
+  }
+  .fidget-aurora-sky {
+    position: relative;
+    height: 100px;
+    overflow: hidden;
+    border: 2px solid var(--brown);
+    border-radius: 6px;
+    background: linear-gradient(180deg, #111b35 0%, #263750 70%, #45546a 100%);
+    isolation: isolate;
+  }
+  .fidget-sky-star {
+    position: absolute;
+    z-index: 1;
+    width: 3px;
+    height: 3px;
+    background: #f5f4dd;
+    box-shadow: 0 0 4px rgba(255, 255, 220, 0.75);
+    animation: fidget-star-twinkle 2.4s ease-in-out infinite;
+  }
+  .fidget-aurora-ribbon {
+    position: absolute;
+    bottom: 12px;
+    z-index: 1;
+    width: 150%;
+    height: var(--aurora-height);
+    border-radius: 50% 50% 0 0;
+    opacity: var(--aurora-intensity);
+    filter: blur(7px);
+    pointer-events: none;
+    animation: fidget-aurora-wave 7s ease-in-out infinite alternate;
+  }
+  .fidget-aurora-ribbon-back {
+    left: -34%;
+    background: linear-gradient(180deg, transparent 0%, hsla(calc(var(--aurora-hue) + 24), 94%, 68%, 0.16) 12%, hsla(calc(var(--aurora-hue) + 24), 92%, 63%, 0.9) 54%, transparent 100%);
+  }
+  .fidget-aurora-ribbon-mid {
+    left: -14%;
+    bottom: 6px;
+    height: var(--aurora-mid-height);
+    opacity: var(--aurora-mid-opacity);
+    background: linear-gradient(180deg, transparent 0%, hsla(var(--aurora-hue), 95%, 73%, 0.16) 9%, hsla(var(--aurora-hue), 95%, 64%, 0.9) 57%, transparent 100%);
+    animation-duration: 5.5s;
+    animation-direction: alternate-reverse;
+  }
+  .fidget-aurora-ribbon-front {
+    left: 5%;
+    bottom: 0;
+    height: var(--aurora-front-height);
+    opacity: var(--aurora-front-opacity);
+    background: linear-gradient(180deg, transparent 0%, hsla(calc(var(--aurora-hue) + 42), 96%, 75%, 0.12) 15%, hsla(calc(var(--aurora-hue) + 42), 90%, 67%, 0.85) 58%, transparent 100%);
+    animation-duration: 8s;
+  }
+  .fidget-snowy-village {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    height: 30px;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 13px;
+    background: linear-gradient(180deg, transparent 0 45%, #e1edf0 46% 100%);
+  }
+  .fidget-village-house {
+    position: relative;
+    display: block;
+    width: 28px;
+    height: 18px;
+    border: 1px solid #172338;
+    background: #263248;
+  }
+  .fidget-village-house::before {
+    position: absolute;
+    top: -10px;
+    left: -4px;
+    width: 0;
+    height: 0;
+    border-right: 17px solid transparent;
+    border-bottom: 11px solid #dce8ee;
+    border-left: 17px solid transparent;
+    content: '';
+  }
+  .fidget-village-house-mid { width: 34px; height: 22px; }
+  .fidget-village-house-mid::before { top: -12px; border-right-width: 20px; border-bottom-width: 13px; border-left-width: 20px; }
+  .fidget-village-house i {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    width: 5px;
+    height: 6px;
+    margin: 7px 2px 0 4px;
+    background: var(--yellow-light);
+    box-shadow: 0 0 4px var(--yellow);
+    opacity: var(--village-light);
+  }
+  .fidget-village-house-mid i { margin-top: 9px; }
+  .fidget-village-house-right { height: 15px; }
+  .fidget-shooting-star {
+    position: absolute;
+    top: 12px;
+    left: 75%;
+    z-index: 3;
+    width: 4px;
+    height: 4px;
+    background: #fffce5;
+    box-shadow: 0 0 7px 2px #fffce5, -23px 10px 0 -1px rgba(255, 252, 229, 0.75);
+    animation: fidget-shooting-star 850ms ease-out both;
+  }
+  .fidget-dial-item { align-items: center; }
+  .fidget-radio-control {
+    position: relative;
+    width: 132px;
+    height: 151px;
+    flex: none;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .fidget-radio-lcd {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: grid;
+    width: 112px;
+    height: 25px;
+    place-items: center;
+    overflow: hidden;
+    border: 2px solid var(--brown);
+    border-radius: 4px;
+    background: #102b28;
+    color: #a6ff9b;
+    font: 700 8px var(--display);
+    letter-spacing: 0.4px;
+    text-shadow: 0 0 4px #83ff7d;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+  .fidget-radio-lcd::after {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.2) 2px 3px);
+    content: '';
+    pointer-events: none;
+  }
+  .fidget-radio-led-ring { position: absolute; inset: 0; }
+  .fidget-radio-led-ring > i {
+    position: absolute;
+    top: calc(100% - 48px);
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--brown);
+    border-radius: 50%;
+    background: var(--inset);
+    box-shadow: inset 1px 1px 1px rgba(59, 42, 26, 0.35);
+    transform: rotate(var(--led-angle)) translateY(-45px);
+  }
+  .fidget-radio-led-ring > i.is-lit {
+    background: var(--yellow);
+    box-shadow: 0 0 4px var(--yellow), 0 0 8px rgba(255, 201, 74, 0.75);
+  }
+  .fidget-radio-led-ring.is-max > i {
+    animation: fidget-led-chase 900ms linear infinite;
+    animation-delay: calc(var(--led-index) * -75ms);
+  }
+  .fidget-radio-knob {
+    position: absolute;
+    bottom: 10px;
+    left: calc(50% - 35px);
+    display: block;
+    width: 70px;
+    height: 70px;
+    border: 3px solid var(--brown);
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 7deg, #f8f1d8 0deg 7deg, #e0d4b8 7deg 12deg, #f8f1d8 12deg 30deg);
+    box-shadow: 7px 8px 0 rgba(59, 42, 26, 0.32), inset 3px 3px 7px rgba(255, 255, 255, 0.95), inset -5px -6px 9px rgba(86, 65, 42, 0.24);
+    transform-origin: center;
+    transition: box-shadow 120ms ease;
+  }
+  .fidget-radio-knob.is-clicking { animation: fidget-radio-click 170ms cubic-bezier(0.22, 1.5, 0.45, 1); }
+  .fidget-radio-grip {
+    position: absolute;
+    top: 7px;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: 7px;
+    border-radius: 2px;
+    background: rgba(59, 42, 26, 0.58);
+    transform-origin: 1px 27px;
+  }
+  .fidget-radio-grip-two { transform: rotate(45deg); }
+  .fidget-radio-grip-three { transform: rotate(90deg); }
+  .fidget-radio-grip-four { transform: rotate(135deg); }
+  .fidget-radio-indicator {
+    position: absolute;
+    top: 9px;
+    left: calc(50% - 2px);
+    width: 4px;
+    height: 18px;
+    border: 1px solid #8a641c;
+    border-radius: 2px;
+    background: var(--yellow);
+    box-shadow: 0 0 5px var(--yellow), 0 0 9px rgba(255, 201, 74, 0.85);
+  }
+  .fidget-radio-hub {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 17px;
+    height: 17px;
+    border: 2px solid var(--brown);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--paper), var(--inset));
+    box-shadow: 1px 2px 0 rgba(59, 42, 26, 0.45);
+    transform: translate(-50%, -50%);
+  }
+  .fidget-radio-control:focus-visible,
+  .fidget-range:focus-visible,
+  .fidget-widget button:focus-visible { outline: 3px dashed var(--red); outline-offset: 3px; }
+  .fidget-confetti-item { align-items: center; }
+  .fidget-confetti-wrap { position: relative; display: flex; justify-content: center; padding: 4px 0; }
+  .fidget-confetti-button {
+    min-height: 34px;
+    padding: 5px 12px;
+    border-radius: 7px;
+    background: var(--yellow);
+    box-shadow: 3px 3px 0 var(--brown);
+    font-size: 9px;
+    text-transform: uppercase;
+    transition: transform 80ms linear, box-shadow 80ms linear;
+  }
+  .fidget-confetti-button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--brown); }
+  .fidget-confetti-button:active { transform: translate(3px, 3px); box-shadow: none; }
+  .fidget-confetti {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--brown);
+    background: var(--confetti-color);
+    pointer-events: none;
+    animation: fidget-confetti-burst 800ms ease-out both;
+  }
+  @keyframes fidget-panel-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes fidget-snowball-jelly {
+    0% { transform: scale(1, 1); }
+    18% { transform: scale(1.32, 0.62); }
+    34% { transform: scale(0.84, 1.16); }
+    49% { transform: scale(1.11, 0.92); }
+    64% { transform: scale(0.95, 1.06); }
+    78% { transform: scale(1.035, 0.98); }
+    100% { transform: scale(1, 1); }
+  }
+  @keyframes fidget-snow-puff {
+    0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.65); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--snow-puff-x)), calc(-50% + var(--snow-puff-y))) scale(0.2); }
+  }
+  @keyframes fidget-snowman-pop {
+    0% { opacity: 0; transform: translateY(14px) scale(0.5); }
+    70% { opacity: 1; transform: translateY(-3px) scale(1.08); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes fidget-star-twinkle {
+    0%, 100% { opacity: 0.45; transform: scale(0.75); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+  @keyframes fidget-aurora-wave {
+    from { transform: translateX(-5%) skewY(-5deg) scaleY(0.82); }
+    to { transform: translateX(7%) skewY(6deg) scaleY(1.12); }
+  }
+  @keyframes fidget-shooting-star {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+    12% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-90px, 54px) scale(1); }
+  }
+  @keyframes fidget-radio-click {
+    0% { transform: rotate(var(--dial-angle)) scale(1); }
+    48% { transform: rotate(calc(var(--dial-angle) + 4deg)) scale(1.06); }
+    100% { transform: rotate(var(--dial-angle)) scale(1); }
+  }
+  @keyframes fidget-led-chase {
+    0%, 100% { filter: hue-rotate(0deg); }
+    50% { filter: hue-rotate(210deg); }
+  }
+  @keyframes fidget-confetti-burst {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--confetti-x)), calc(-50% + var(--confetti-y))) rotate(var(--confetti-rotate)) scale(0.5); }
+  }
+  @media (max-width: 600px) {
+    .fidget-widget { right: 16px; bottom: 16px; }
+    .fidget-panel {
+      position: fixed;
+      right: 8px;
+      bottom: 72px;
+      left: 8px;
+      width: auto;
+      max-height: 70vh;
+      max-height: 70dvh;
+      transform-origin: bottom center;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fidget-panel { animation: none; }
+    .fidget-toggle-button,
+    .fidget-snowball-button,
+    .fidget-snowball,
+    .fidget-switch span,
+    .fidget-bubble,
+    .fidget-confetti-button { transition: none; }
+    .fidget-snowball.is-squishing,
+    .fidget-snow-puff,
+    .fidget-snowman,
+    .fidget-sky-star,
+    .fidget-aurora-ribbon,
+    .fidget-shooting-star,
+    .fidget-radio-knob.is-clicking,
+    .fidget-radio-led-ring.is-max > i,
+    .fidget-confetti { animation: none; }
+  }
+@media (prefers-reduced-motion: reduce) {
   .calendar-gift, .lightbox-close, .lightbox-arrow { transition: none; }
   .announcement-delete-button { transition: none; }
   .announcement-delete-button:hover, .announcement-delete-button:active { transform: none; }

@@ -6,6 +6,7 @@ import StatusBar from './StatusBar.jsx'
 import AdminLoginModal from './AdminLoginModal.jsx'
 import { AdminContext } from './AdminContext.jsx'
 import { useDiscordAuth } from './DiscordAuthContext.jsx'
+import FidgetPanel from './FidgetPanel.jsx'
 import { SERVER_NAME, STATUS_ENABLED } from '../config.js'
 
 const NAV = [
@@ -246,6 +247,7 @@ export default function Layout() {
               onSubmit={login}
             />
           )}
+          <FidgetPanel />
         </div>
       </MotionConfig>
     </AdminContext.Provider>
