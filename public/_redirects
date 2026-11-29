@@ -1,1 +1,5 @@
+/api/admin/login  /.netlify/functions/admin-login  200
+/api/admin/session  /.netlify/functions/admin-session  200
+/api/admin/logout  /.netlify/functions/admin-logout  200
+/api/announcements  /.netlify/functions/announcements  200
 /*  /index.html  200

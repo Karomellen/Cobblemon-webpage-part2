@@ -116,7 +116,7 @@ function Recap() {
     <img
       src={slides[step].sprite}
       alt={slides[step].pokemon}
-      className={`calendar-sprite${isPngSprite ? ' calendar-sprite-png' : ''}`}
+      className={`calendar-sprite${isPngSprite ? ' calendar-sprite-png' : ''}${slides[step].spriteCrop === 'right' ? ' calendar-sprite-crop-right' : ''}`}
       width="112"
       height="112"
     />

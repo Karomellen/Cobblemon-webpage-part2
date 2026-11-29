@@ -1,35 +1,149 @@
-import { useMemo, useState } from 'react'
-import Chips from '../components/Chips.jsx'
+import { useContext, useEffect, useRef, useState } from 'react'
 import Panel from '../components/Panel.jsx'
-import posts from '../data/announcements.json'
+import { AdminContext } from '../components/AdminContext.jsx'
 
-const PRIORITIES = [
-  { id: 'critical', label: 'CRITICAL', color: 'var(--red)', text: '#fff', sprite: 'pikachu' },
-  { id: 'moderate', label: 'MODERATE', color: 'var(--orange)', sprite: 'mudkip' },
-  { id: 'nice', label: 'NICE TO KNOW', color: 'var(--blue-soft)', sprite: 'furret' },
+const API = '/api/announcements'
+const CATEGORIES = [
+  { value: 'Modpack changes', className: 'modpack' },
+  { value: 'Events', className: 'events' },
+  { value: 'Nice to know', className: 'nice-to-know' },
 ]
+const CATEGORY_CLASSES = Object.fromEntries(CATEGORIES.map(({ value, className }) => [value, className]))
 
-const FILTERS = [
-  { id: 'all', label: 'All' },
-  { id: 'event', label: 'Events' },
-  { id: 'changelog', label: 'Modpack changelogs' },
-]
+function countWords(value) {
+  const trimmed = value.trim()
+  return trimmed ? trimmed.split(/\s+/u).length : 0
+}
 
-const TYPE_LABEL = { event: 'EVENT', changelog: 'MODPACK CHANGELOG' }
+function formatDate(value) {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? 'Date unavailable'
+    : new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(date)
+}
+
+function AnnouncementForm({ onCancel, onSubmit }) {
+  const [category, setCategory] = useState('')
+  const [title, setTitle] = useState('')
+  const [text, setText] = useState('')
+  const [signature, setSignature] = useState('')
+  const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const wordCount = countWords(text)
+  const isValid = Boolean(category && title.trim() && text.trim() && signature.trim())
+
+  const submit = async (event) => {
+    event.preventDefault()
+    setError('')
+    setIsSubmitting(true)
+    try {
+      await onSubmit({ category, title, text, signature })
+    } catch (submitError) {
+      setError(submitError.message)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <form className="announcement-form card" onSubmit={submit}>
+      <label>
+        Category
+        <select value={category} onChange={(event) => setCategory(event.target.value)} required>
+          <option value="" disabled>Select a category</option>
+          {CATEGORIES.map(({ value }) => <option key={value} value={value}>{value}</option>)}
+        </select>
+      </label>
+      <label>
+        Title
+        <input
+          type="text"
+          value={title}
+          maxLength={80}
+          onChange={(event) => setTitle(event.target.value)}
+          required
+        />
+      </label>
+      <label>
+        Text
+        <textarea value={text} onChange={(event) => setText(event.target.value)} required />
+        <span className={`announcement-word-count${wordCount > 500 ? ' is-over-limit' : ''}`} aria-live="polite">
+          {wordCount} / 500 words
+        </span>
+      </label>
+      <label>
+        Signature
+        <input
+          type="text"
+          value={signature}
+          maxLength={40}
+          onChange={(event) => setSignature(event.target.value)}
+          required
+        />
+      </label>
+      {error && <p className="admin-form-error" role="alert">{error}</p>}
+      <div className="announcement-form-actions">
+        <button type="submit" className="btn primary" disabled={!isValid || wordCount > 500 || isSubmitting}>
+          {isSubmitting ? 'Posting…' : 'Post announcement'}
+        </button>
+        <button type="button" className="btn" onClick={onCancel} disabled={isSubmitting}>Cancel</button>
+      </div>
+    </form>
+  )
+}
 
 export default function Announcements() {
-  const [filter, setFilter] = useState('all')
+  const { isAdmin } = useContext(AdminContext)
+  const [announcements, setAnnouncements] = useState([])
+  const [loadState, setLoadState] = useState('loading')
+  const [loadError, setLoadError] = useState('')
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const loadControllerRef = useRef(null)
 
-  const groups = useMemo(
-    () =>
-      PRIORITIES.map((p) => ({
-        ...p,
-        items: posts
-          .filter((a) => a.priority === p.id && (filter === 'all' || a.type === filter))
-          .sort((a, b) => b.date.localeCompare(a.date)),
-      })).filter((g) => g.items.length > 0),
-    [filter],
-  )
+  useEffect(() => {
+    const controller = new AbortController()
+    loadControllerRef.current = controller
+    fetch(API, { signal: controller.signal })
+      .then(async (response) => {
+        const data = await response.json()
+        if (!response.ok) throw new Error(data.error || 'Announcements are unavailable.')
+        if (!Array.isArray(data)) throw new Error('Announcement response is invalid.')
+        return data
+      })
+      .then((data) => {
+        setAnnouncements(data)
+        setLoadState('loaded')
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          setLoadError(error.message)
+          setLoadState('error')
+        }
+      })
+    return () => {
+      controller.abort()
+      if (loadControllerRef.current === controller) loadControllerRef.current = null
+    }
+  }, [])
+
+  const addAnnouncement = async (announcement) => {
+    const response = await fetch(API, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(announcement),
+    })
+    const data = await response.json()
+    if (!response.ok) throw new Error(data.error || 'Announcement could not be saved.')
+    loadControllerRef.current?.abort()
+    loadControllerRef.current = null
+    setAnnouncements((current) => [data, ...current].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    ))
+    setLoadError('')
+    setLoadState('loaded')
+    setIsFormOpen(false)
+  }
 
   return (
     <>
@@ -39,39 +153,53 @@ export default function Announcements() {
         className="page-head"
       >
         <h1>Announcements</h1>
-        {posts.length > 0 && (
-          <Chips label="Show:" options={FILTERS} value={filter} onChange={setFilter} />
-        )}
       </Panel>
 
-      {posts.length === 0 ? (
-        <Panel className="announcement-empty">
-          <img src="/sprites/psyduck.png" alt="Psyduck" />
-          <div role="status">
-            <h2>No big news yet!</h2>
-            <p>Check back soon for announcements and updates.</p>
+      <Panel className="announcements-content">
+        {isAdmin && !isFormOpen && (
+          <div className="announcement-admin-actions">
+            <button type="button" className="btn primary" onClick={() => setIsFormOpen(true)}>
+              Add announcement
+            </button>
           </div>
-        </Panel>
-      ) : (
-        groups.map((g) => (
-          <Panel key={g.id} sprite={g.sprite} count={3}>
-            <h2 className="group-head">
-              <span className="tag" style={{ background: g.color, color: g.text }}>{g.label}</span>
-            </h2>
-            {g.items.map((a) => (
-              <article key={a.id} className="card">
-                <div className="card-top">
-                  <span className="tag small">{TYPE_LABEL[a.type]}</span>
-                  <span className="muted">{a.date}</span>
+        )}
+        {isAdmin && isFormOpen && (
+          <AnnouncementForm
+            onCancel={() => setIsFormOpen(false)}
+            onSubmit={addAnnouncement}
+          />
+        )}
+        {loadState === 'loading' && <p className="announcement-status" role="status">Loading announcements…</p>}
+        {loadState === 'error' && <p className="admin-form-error" role="alert">{loadError}</p>}
+        {loadState === 'loaded' && announcements.length === 0 && (
+          <div className="announcement-empty" role="status">
+            <img src="/sprites/psyduck.png" alt="Psyduck" />
+            <div>
+              <h2>No big news yet!</h2>
+              <p>Check back soon for announcements and updates.</p>
+            </div>
+          </div>
+        )}
+        {loadState === 'loaded' && announcements.length > 0 && (
+          <div className="announcement-list">
+            {announcements.map((announcement) => (
+              <article key={announcement.id} className="card announcement-card">
+                <div className="announcement-card-top">
+                  <span className={`tag small announcement-category ${CATEGORY_CLASSES[announcement.category] ?? ''}`}>
+                    {announcement.category}
+                  </span>
+                  <time className="muted" dateTime={announcement.created_at}>
+                    {formatDate(announcement.created_at)}
+                  </time>
                 </div>
-                <h3>{a.title}</h3>
-                <p>{a.body}</p>
-                <p className="muted">By {a.author}</p>
+                <h2 className="announcement-title">{announcement.title}</h2>
+                <p className="announcement-body">{announcement.body}</p>
+                <p className="announcement-signature">{announcement.signature}</p>
               </article>
             ))}
-          </Panel>
-        ))
-      )}
+          </div>
+        )}
+      </Panel>
     </>
   )
 }

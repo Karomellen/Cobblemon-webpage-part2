@@ -25,7 +25,18 @@ Register `/archive` with `npm run register:commands`, then invite the bot with t
 
 Host the site on Netlify and the API/bot on an always-on Node host. Set the server environment variables from `.env.example`, adding the Netlify site URL to `CLIENT_ORIGIN`. Set Netlify's `VITE_API_BASE` to the API host URL, then build with `npm run build`.
 
-Run `npm test` for archive validation tests.
+### Admin announcements
+
+Apply `supabase/schema.sql` in the Supabase SQL editor to create the announcements table. If the table is empty, the script inserts the welcome and Grand Opening announcements. Netlify Functions use the existing Supabase project to load and publish announcements. Set these variables in the Netlify site environment, then redeploy:
+
+- `ADMIN_PASSWORD`: the admin login password (keep it server-side; do not use a `VITE_` prefix).
+- `ADMIN_SESSION_SECRET`: a private, randomly generated secret used to sign 12-hour admin sessions.
+- `SUPABASE_URL`: the Supabase project URL.
+- `SUPABASE_SERVICE_ROLE_KEY`: the Supabase service-role key. Keep it private; Functions use it to access the announcements table.
+
+The public announcement list is served by a Netlify Function. Admin creation requires a valid signed, HttpOnly cookie. The existing `VITE_API_BASE` remains for the separately hosted archive/status API.
+
+Run `npm test` for admin authentication, announcement validation, and archive tests.
 ## Credits
  
 PokÃ©mon sprites: Nintendo, Creatures Inc., GAME FREAK inc., The PokÃ©mon Company.

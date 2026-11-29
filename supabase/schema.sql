@@ -32,3 +32,37 @@ on conflict (id) do update set
   public = excluded.public,
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
+
+create table if not exists public.announcements (
+  id uuid primary key default gen_random_uuid(),
+  category text not null check (category in ('Modpack changes', 'Events', 'Nice to know')),
+  title varchar(80) not null check (char_length(btrim(title)) > 0),
+  body text not null check (char_length(btrim(body)) > 0),
+  signature varchar(40) not null check (char_length(btrim(signature)) > 0),
+  created_at timestamptz not null default now()
+);
+
+alter table public.announcements enable row level security;
+grant select, insert on table public.announcements to service_role;
+
+insert into public.announcements (category, title, body, signature, created_at)
+select initial.category, initial.title, initial.body, initial.signature, initial.created_at
+from (values
+  (
+    'Nice to know',
+    '❄️ Welcome to Cobblemon Part 2!',
+    'Grab a blanket and a cup of hot cocoa, trainer! We''re so happy to have you here. A brand new snowy adventure is waiting, full of Pokémon to catch, friends to make and memories to share. This is where you''ll find all the latest news, so keep an eye on this page.',
+    '- The Cobblemon Part 2 team',
+    now() - interval '1 second'
+  ),
+  (
+    'Events',
+    '🎄 GRAND OPENING: Tuesday, December 1st',
+    'The wait is almost over! We''re all gathering on Discord on Tuesday, December 1st at 21:30 (CET) to kick things off together.'
+      || chr(10) || chr(10) ||
+    'Bring your friends, your best Pokéball and your holiday spirit. We can''t wait to see you there! ⛄',
+    '- The Cobblemon Part 2 team',
+    now()
+  )
+) as initial(category, title, body, signature, created_at)
+where not exists (select 1 from public.announcements);

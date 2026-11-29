@@ -175,7 +175,7 @@ export default function Archive() {
         className="page-head"
       >
         <h1>Archive</h1>
-        <p>Newspaper entries shared by Cobblemon members.</p>
+        <p>Snapshots from the snowy trail! Post a pic in #cobblemon on Discord with /archive and it'll show up here, sorted by name and date.</p>
       </Panel>
 
       <Panel sprite="mudkip" count={3}>
@@ -218,8 +218,8 @@ export default function Archive() {
               </svg>
             </button>
           </div>
-          {uploadersLoadState === 'error' && (
-            <p role="alert">Could not load the uploader filter. Please try again later.</p>
+          {uploadersLoadState === 'error' && loadState !== 'error' && (
+            <p role="alert">Opplasterfilteret kunne ikke lastes. Prøv igjen senere.</p>
           )}
           <div className="grid grid-archive">
             {loadState === 'loading' && (
@@ -228,8 +228,19 @@ export default function Archive() {
                 <span>Please hold, Mew is fetching some stuff :3</span>
               </div>
             )}
-            {loadState === 'error' && <p role="alert">Could not load the archive. Please try again later.</p>}
-            {loadState === 'loaded' && issues.length === 0 && <p>No archive entries found.</p>}
+            {loadState === 'error' && (
+              <div className="archive-empty-state" role="alert">
+                <img src="/sprites/psyduck.png" alt="Psyduck" />
+                <p>Næmmen? Her va det tomt</p>
+                <p className="archive-empty-state-note">Archive is busy. Try again later</p>
+              </div>
+            )}
+            {loadState === 'loaded' && issues.length === 0 && (
+              <div className="archive-empty-state" role="status">
+                <img src="/sprites/psyduck.png" alt="Psyduck" />
+                <p>Næmmen? Her va det tomt</p>
+              </div>
+            )}
             {loadState === 'loaded' && visibleIssues.map((i, index) => (
               <article key={i.id} className="card">
                 <button
