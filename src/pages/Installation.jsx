@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import ImageCarousel from '../components/ImageCarousel.jsx'
 import Panel from '../components/Panel.jsx'
 
+const SERVER_IP = 'play.example.com'
+const STEP_FIVE_PASSWORD = 'EPLEMOST'
+
 const STEPS = [
   { description: 'Find the big red button and download the modlist, silly!', src: '/Install-Steps/Step_1.png' },
   {
@@ -30,6 +33,157 @@ const SKIN_STEPS = [
   { title: 'Paint Skin', description: 'Use the brush and color tools to make it yours.' },
   { title: 'Upload Skin', description: 'Download the .png and add it in the Minecraft Launcher under Skins.' },
 ]
+
+function JoinServerStep() {
+  const [unlocked, setUnlocked] = useState(false)
+  const [password, setPassword] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [isShaking, setIsShaking] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [justUnlocked, setJustUnlocked] = useState(false)
+  const passwordInputRef = useRef(null)
+  const serverIpInputRef = useRef(null)
+  const copyButtonRef = useRef(null)
+  const copiedTimeoutRef = useRef(null)
+
+  useEffect(() => () => {
+    if (copiedTimeoutRef.current !== null) window.clearTimeout(copiedTimeoutRef.current)
+  }, [])
+
+  const unlockStep = (event) => {
+    event.preventDefault()
+    if (password.trim().toUpperCase() !== STEP_FIVE_PASSWORD) {
+      setPassword('')
+      setPasswordError('Wrong password, try again')
+      setIsShaking(false)
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.requestAnimationFrame(() => {
+          setIsShaking(true)
+          passwordInputRef.current?.focus()
+        })
+      } else {
+        passwordInputRef.current?.focus()
+      }
+      return
+    }
+
+    setPasswordError('')
+    setPassword('')
+    setUnlocked(true)
+    setJustUnlocked(true)
+    window.requestAnimationFrame(() => copyButtonRef.current?.focus())
+  }
+
+  const copyFromSelection = () => {
+    const input = serverIpInputRef.current
+    if (!input) return false
+
+    input.focus()
+    input.select()
+    try {
+      return document.execCommand('copy')
+    } catch (error) {
+      console.error('Could not copy the server IP using the selection fallback:', error)
+      return false
+    } finally {
+      copyButtonRef.current?.focus()
+    }
+  }
+
+  const copyServerIp = async () => {
+    let copySucceeded = false
+    try {
+      if (typeof navigator.clipboard?.writeText === 'function') {
+        await navigator.clipboard.writeText(SERVER_IP)
+        copySucceeded = true
+      } else {
+        copySucceeded = copyFromSelection()
+      }
+    } catch (error) {
+      console.warn('Clipboard API failed; trying the selection fallback:', error)
+      copySucceeded = copyFromSelection()
+    }
+
+    if (!copySucceeded) {
+      console.error('Could not copy the server IP to the clipboard.')
+      return
+    }
+
+    setCopied(true)
+    if (copiedTimeoutRef.current !== null) window.clearTimeout(copiedTimeoutRef.current)
+    copiedTimeoutRef.current = window.setTimeout(() => {
+      setCopied(false)
+      copiedTimeoutRef.current = null
+    }, 1500)
+  }
+
+  return (
+    <article className="card install-step install-step-five">
+      <h2>Step 5</h2>
+      {unlocked ? (
+        <div className={`step-five-panel step-five-copy-panel${justUnlocked ? ' is-unlocking' : ''}`}>
+          <img className="step-five-lock-icon" src="/sprites/klefki.png" alt="Klefki" />
+          <h3 className="step-five-panel-title">Server IP</h3>
+          <div className="step-five-copy-row">
+            <input
+              ref={serverIpInputRef}
+              className="step-five-ip"
+              type="text"
+              aria-label="Server IP address"
+              value={SERVER_IP}
+              readOnly
+            />
+            <button
+              ref={copyButtonRef}
+              type="button"
+              className="btn step-five-copy-button"
+              aria-label="Copy server IP"
+              onClick={copyServerIp}
+            >
+              <svg viewBox="0 0 16 16" width="20" height="20" shapeRendering="crispEdges" aria-hidden="true">
+                {copied ? (
+                  <path d="M1 7h3v3h3V7h3V4h4v3h-3v3H8v3H4v-3H1z" fill="var(--brown)" />
+                ) : (
+                  <>
+                    <rect x="5" y="2" width="9" height="9" fill="none" stroke="var(--brown)" strokeWidth="2" />
+                    <rect x="2" y="5" width="9" height="9" fill="var(--paper)" stroke="var(--brown)" strokeWidth="2" />
+                  </>
+                )}
+              </svg>
+            </button>
+          </div>
+          <span className="step-five-copied" aria-live="polite">{copied ? 'Copied!' : ''}</span>
+        </div>
+      ) : (
+        <div className="step-five-panel step-five-lock-panel">
+          <img className="step-five-lock-icon" src="/sprites/klefki.png" alt="Klefki" />
+          <h3 className="step-five-panel-title">Server Locked</h3>
+          <p id="step-five-password-error" className={`step-five-panel-hint${passwordError ? ' is-error' : ''}`} aria-live="polite">
+            {passwordError || 'Join the server. Ask an admin for the password'}
+          </p>
+          <form className="step-five-password-form" onSubmit={unlockStep}>
+            <label className="step-five-visually-hidden" htmlFor="step-five-password">Password</label>
+            <input
+              ref={passwordInputRef}
+              id="step-five-password"
+              className={`step-five-password${isShaking ? ' is-shaking' : ''}`}
+              type="password"
+              placeholder="Enter password"
+              value={password}
+              aria-describedby="step-five-password-error"
+              onChange={(event) => {
+                setPassword(event.target.value)
+                setPasswordError('')
+              }}
+              onAnimationEnd={() => setIsShaking(false)}
+            />
+            <button type="submit" className="btn small install-download step-five-unlock">Unlock</button>
+          </form>
+        </div>
+      )}
+    </article>
+  )
+}
 
 export default function Installation() {
   const [viewerIndex, setViewerIndex] = useState(null)
@@ -88,6 +242,7 @@ export default function Installation() {
               <p>{step.description}</p>
             </article>
           ))}
+          <JoinServerStep />
         </div>
       </Panel>
 
