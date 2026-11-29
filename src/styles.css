@@ -197,8 +197,6 @@ body {
 .site .hud-link { padding: 4px 10px; border: 2px solid transparent; border-radius: 6px; font-size: 14px; text-decoration: none; }
 .hud-link:hover { border-color: var(--brown); }
 .hud-link.active { border-color: var(--brown); background: var(--yellow); }
-.hud-part { font-size: 16px; font-weight: 700; letter-spacing: 0.05em; }
-.hud-part::before { content: 'Level: '; color: var(--muted); font-weight: 400; }
 .hud-admin-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .admin-mode-badge { padding: 2px 8px; border: 2px solid var(--brown); border-radius: 6px; background: var(--yellow); font-size: 10px; }
 .admin-logout { min-height: 32px !important; padding-inline: 8px !important; font-size: 10px !important; }
@@ -1055,7 +1053,6 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 
 @media (max-width: 640px) {
   .hud { justify-content: center; }
-  .hud-part { display: none; }
   .explore-panel .grid { grid-template-columns: 1fr; }
   .image-lightbox { padding: 10px; }
   .image-lightbox-content { gap: 6px; width: 96vw; height: 82vh; padding: 52px 8px 42px; }
@@ -1084,17 +1081,25 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 
 @media (prefers-reduced-motion: reduce) {
   .gutter img { animation: none; }
+}
 
-  .hud-discord-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .hud-discord-avatar { width: 30px; height: 30px; border: 2px solid var(--brown); border-radius: 6px; object-fit: cover; image-rendering: pixelated; }
-  .hud-discord-name { max-width: 150px; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-  .discord-auth-button { min-height: 34px !important; padding-inline: 10px !important; font-size: 11px !important; }
-  .discord-auth-button:disabled { cursor: wait; opacity: 0.65; }
-  .discord-auth-error { max-width: 1152px; margin: 12px auto 0 !important; padding: 8px 16px; color: var(--red); }
+.hud-discord-controls { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; white-space: nowrap; }
+.hud-discord-profile { display: flex; min-width: 0; align-items: center; gap: 8px; }
+.hud-discord-avatar { display: block; flex: 0 0 28px; width: 28px; height: 28px; border: 2px solid var(--brown); border-radius: 50%; object-fit: cover; }
+.hud-discord-avatar-placeholder { display: grid; place-items: center; background: var(--yellow); font-family: var(--display); font-size: 11px; }
+.hud-discord-name { max-width: 96px; overflow: hidden; font-family: var(--display); font-size: 13px; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.hud .hud-discord-logout { min-height: 32px; height: 32px; padding: 0 9px; border-radius: 6px; box-shadow: 3px 3px 0 var(--brown); font-size: 12px; }
+.hud-discord-mobile-menu { display: none; position: relative; }
+.hud-discord-mobile-menu summary { display: block; width: 28px; height: 28px; cursor: pointer; list-style: none; }
+.hud-discord-mobile-menu summary::-webkit-details-marker { display: none; }
+.hud-discord-mobile-popover { position: absolute; top: calc(100% + 10px); right: 0; z-index: 25; padding: 8px; border: var(--line); border-radius: 8px; background: var(--paper); box-shadow: var(--shadow-sm); }
+.discord-auth-button { min-height: 34px !important; padding-inline: 10px !important; font-size: 11px !important; }
+.discord-auth-button:disabled { cursor: wait; opacity: 0.65; }
+.discord-auth-error { max-width: 1152px; margin: 12px auto 0 !important; padding: 8px 16px; color: var(--red); }
 
   .archive-grid-message { grid-column: 1 / -1; }
   .archive-interaction-error { color: var(--red); font-size: 13px; }
-  .archive-reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .archive-reactions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 12px 0; }
   .archive-reaction-button,
   .archive-comment-count {
     display: inline-flex;
@@ -1113,10 +1118,11 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
     transition: transform 80ms linear, box-shadow 80ms linear, background-color 80ms linear;
   }
   .archive-reaction-button:hover,
-  .archive-comment-count:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--brown); }
+  .archive-comment-count:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--brown); }
   .archive-reaction-button:active,
-  .archive-comment-count:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--brown); }
+  .archive-comment-count:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--brown); }
   .archive-reaction-button.is-active { background: var(--yellow); }
+  .archive-reaction-button { border-radius: 999px; }
   .archive-reaction-button:disabled { cursor: wait; opacity: 0.7; }
   .archive-reaction-button:focus-visible,
   .archive-comment-count:focus-visible,
@@ -1124,37 +1130,39 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   .archive-comment-count { align-self: flex-start; }
   .archive-login-prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border: 2px dashed var(--brown); border-radius: 8px; background: var(--yellow-light); font-size: 13px; text-align: left; }
   .archive-login-prompt p { flex-basis: 100%; color: var(--red); }
-  .archive-photo-discussion { display: flex; flex-direction: column; gap: 12px; width: min(100%, 640px); flex: 0 0 auto; text-align: left; }
-  .archive-comments { display: flex; flex-direction: column; gap: 9px; max-height: 190px; overflow-y: auto; padding: 8px 10px; border: 2px solid var(--brown); border-radius: 8px; background: var(--cream); overscroll-behavior: contain; }
-  .archive-comments h3 { margin: 0; font-size: 13px; }
+  .archive-photo-discussion { display: flex; flex-direction: column; gap: 0; width: min(100%, 520px); flex: 0 0 auto; text-align: left; }
+  .archive-comments { display: flex; flex-direction: column; gap: 9px; max-height: 190px; overflow-y: auto; padding: 0; border: 0; background: transparent; overscroll-behavior: contain; }
+  .archive-comments h3 { margin: 12px 0 2px; font-family: var(--display); font-size: 14px; }
   .archive-comments > .muted { font-size: 13px; }
-  .archive-comment { display: flex; align-items: flex-start; gap: 8px; padding-top: 8px; border-top: 1px dashed rgba(59, 42, 26, 0.4); }
-  .archive-comment-avatar { flex: 0 0 32px; width: 32px; height: 32px; border: 2px solid var(--brown); border-radius: 6px; object-fit: cover; image-rendering: pixelated; }
+  .archive-comment { display: flex; align-items: flex-start; gap: 9px; width: 100%; min-width: 0; padding: 9px; border: 2px solid var(--brown); border-radius: 8px; background: var(--paper); box-shadow: 3px 3px 0 var(--brown); }
+  .archive-comment-avatar { display: block; flex: 0 0 32px; width: 32px; height: 32px; border: 2px solid var(--brown); border-radius: 50%; object-fit: cover; }
   .archive-comment-avatar-placeholder { display: grid; place-items: center; background: var(--yellow); font-family: var(--display); font-size: 13px; }
   .archive-comment-body { min-width: 0; flex: 1; }
   .archive-comment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12px; }
   .archive-comment-meta time { color: var(--muted); font-size: 11px; }
-  .archive-comment-text { overflow-wrap: anywhere; white-space: pre-wrap; font-size: 13px; }
-  .archive-comment-delete { padding: 2px 6px; border: 1px solid var(--brown); border-radius: 4px; background: var(--paper); color: var(--brown); font: 11px var(--display); cursor: pointer; }
+  .archive-comment-text { overflow-wrap: anywhere; text-align: left; white-space: pre-wrap; font: 14px/1.5 var(--body); }
+  .archive-comment-delete { margin-left: auto; padding: 2px 0; border: 0; background: transparent; color: var(--red); font: 11px var(--display); text-decoration: underline; cursor: pointer; }
   .archive-comment-delete:disabled { opacity: 0.6; cursor: wait; }
-  .archive-comment-form { display: flex; flex-direction: column; gap: 6px; }
-  .archive-comment-form > label,
-  .archive-comment-login-label { font-family: var(--display); font-size: 12px; font-weight: 700; }
+  .archive-comment-form { display: flex; flex-direction: column; gap: 8px; width: min(100%, 520px); align-self: center; margin-top: 12px; }
   .archive-comment-form textarea,
-  .archive-comment-login-box { width: 100%; min-height: 72px; resize: vertical; padding: 9px; border: 2px solid var(--brown); border-radius: 8px; background: var(--paper); color: var(--brown); font: 13px var(--body); }
+  .archive-comment-login-box { display: block; width: 100%; min-height: 82px; resize: vertical; padding: 10px; border: 2px solid var(--brown); border-radius: 8px; background: var(--cream); color: var(--brown); font: 14px/1.5 var(--body); }
   .archive-comment-form textarea:focus-visible,
   .archive-comment-login-box:focus-visible { outline: 3px dashed var(--red); outline-offset: 2px; }
-  .archive-comment-form-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .archive-comment-form-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; }
   .archive-comment-form-footer .btn { min-height: 34px; font-size: 11px; }
   .archive-comment-login-box { cursor: pointer; }
+  .archive-uploader .calendar-avatar { display: block; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .archive-image-viewer .lightbox-close { width: 40px; height: 40px; padding: 0; font-size: 24px; }
   .archive-image-viewer .lightbox-extra-content { display: flex; justify-content: center; width: 100%; padding: 0 4px 8px; }
   .archive-image-viewer .lightbox-figure { gap: 10px; }
   .archive-image-viewer .archive-reactions { justify-content: center; }
 
   @media (max-width: 600px) {
-    .hud-discord-controls { justify-content: center; }
-    .hud-discord-name { max-width: 110px; }
+    .hud-discord-profile,
+    .hud .hud-discord-logout { display: none; }
+    .hud-discord-mobile-menu { display: block; }
+    .hud-discord-mobile-popover .hud-discord-logout { display: inline-flex; }
     .archive-image-viewer { padding: 0; }
     .archive-image-viewer .image-lightbox-content {
       grid-template-columns: 30px minmax(0, 1fr) 30px;
@@ -1171,9 +1179,10 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
     .archive-image-viewer .lightbox-image { max-width: 100%; max-height: 32vh; max-height: 32dvh; }
     .archive-image-viewer .lightbox-arrow { width: 28px; height: 32px; }
     .archive-image-viewer .archive-comments { max-height: 150px; padding: 7px; }
-    .archive-image-viewer .archive-photo-discussion { gap: 8px; }
     .archive-image-viewer .lightbox-caption { font-size: 11px; }
   }
+
+  @media (prefers-reduced-motion: reduce) {
   .btn, .chip, .round-btn { transition: none; }
   .btn:hover, .btn:active, .chip:hover, .chip:active, .round-btn:hover, .round-btn:active,
   .calendar-gift:hover, .calendar-gift:active, .lightbox-close:hover, .lightbox-close:active,

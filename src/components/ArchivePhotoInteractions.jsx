@@ -303,7 +303,9 @@ export default function ArchivePhotoInteractions({
 
       {user ? (
         <form className="archive-comment-form" onSubmit={submitComment}>
-          <label htmlFor={`archive-comment-${issue.id}`}>Add a comment</label>
+          <label className="visually-hidden" htmlFor={`archive-comment-${issue.id}`}>
+            Add a comment
+          </label>
           <textarea
             id={`archive-comment-${issue.id}`}
             value={commentDraft}
@@ -321,7 +323,7 @@ export default function ArchivePhotoInteractions({
         </form>
       ) : (
         <>
-          <label className="archive-comment-login-label" htmlFor={`archive-comment-login-${issue.id}`}>
+          <label className="visually-hidden" htmlFor={`archive-comment-login-${issue.id}`}>
             Add a comment
           </label>
           <textarea

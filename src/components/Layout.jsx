@@ -6,7 +6,7 @@ import StatusBar from './StatusBar.jsx'
 import AdminLoginModal from './AdminLoginModal.jsx'
 import { AdminContext } from './AdminContext.jsx'
 import { useDiscordAuth } from './DiscordAuthContext.jsx'
-import { SERVER_NAME, SERVER_PART, STATUS_ENABLED } from '../config.js'
+import { SERVER_NAME, STATUS_ENABLED } from '../config.js'
 
 const NAV = [
   { to: '/home', label: 'Home' },
@@ -155,18 +155,45 @@ export default function Layout() {
             </nav>
             {discordUser ? (
               <div className="hud-discord-controls">
-                {discordAvatar && (
-                  <img className="hud-discord-avatar" src={discordAvatar} alt="" />
-                )}
-                <span className="hud-discord-name" title={discordName}>{discordName}</span>
+                <div className="hud-discord-profile">
+                  {discordAvatar ? (
+                    <img className="hud-discord-avatar" src={discordAvatar} alt="" />
+                  ) : (
+                    <span className="hud-discord-avatar hud-discord-avatar-placeholder" aria-hidden="true">
+                      {discordName.slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
+                  <span className="hud-discord-name" title={discordName}>{discordName}</span>
+                </div>
                 <button
                   type="button"
-                  className="btn small discord-auth-button"
+                  className="btn small hud-discord-logout"
                   onClick={handleDiscordLogout}
                   disabled={isDiscordActionPending}
                 >
                   Log out
                 </button>
+                <details className="hud-discord-mobile-menu">
+                  <summary aria-label={`Account options for ${discordName}`}>
+                    {discordAvatar ? (
+                      <img className="hud-discord-avatar" src={discordAvatar} alt="" />
+                    ) : (
+                      <span className="hud-discord-avatar hud-discord-avatar-placeholder" aria-hidden="true">
+                        {discordName.slice(0, 1).toUpperCase()}
+                      </span>
+                    )}
+                  </summary>
+                  <div className="hud-discord-mobile-popover">
+                    <button
+                      type="button"
+                      className="btn small hud-discord-logout"
+                      onClick={handleDiscordLogout}
+                      disabled={isDiscordActionPending}
+                    >
+                      Log out
+                    </button>
+                  </div>
+                </details>
               </div>
             ) : (
               <button
@@ -184,7 +211,6 @@ export default function Layout() {
                 <button type="button" className="btn small admin-logout" onClick={logout}>Log out</button>
               </div>
             )}
-            <span className="hud-part">{SERVER_PART}</span>
           </header>
 
           {discordActionError && <p className="discord-auth-error" role="alert">{discordActionError}</p>}
