@@ -177,7 +177,7 @@ function JoinServerStep() {
               }}
               onAnimationEnd={() => setIsShaking(false)}
             />
-            <button type="submit" className="btn small install-download step-five-unlock">Unlock</button>
+            <button type="submit" className="btn small step-five-unlock">Unlock</button>
           </form>
         </div>
       )}
@@ -252,7 +252,7 @@ export default function Installation() {
             <h2>Bonus Tip</h2>
             <p>How to change your skin in Minecraft</p>
           </div>
-          <a className="btn small install-download skin-skindex-link" href={SKIN_STEPS[0].href} target="_blank" rel="noopener noreferrer">
+          <a className="btn small skin-skindex-link" href={SKIN_STEPS[0].href} target="_blank" rel="noopener noreferrer">
             Visit Skindex
           </a>
         </div>
