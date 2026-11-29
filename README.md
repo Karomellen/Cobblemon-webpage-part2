@@ -64,7 +64,7 @@ Set it up in this order:
    For local development, set the same two values in an ignored `.env.local` file. The anon key is intended for browser use; **never** put `SUPABASE_SERVICE_ROLE_KEY` in a `VITE_` variable or browser code.
 8. **Redeploy the Netlify site** so Vite includes the new browser variables, then test Discord login, reaction toggles, comments, and the moderator delete action.
 
-The existing server-side `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` remain in use for the Discord bot and announcement functions. This does not change the existing EPLEMANN password-based announcement login. To migrate that separately, add EPLEMANN's Discord user ID to `archive_admins`, then update the announcement UI and Netlify functions to accept and verify Supabase Auth sessions and check `is_archive_admin()` before removing the old password/session functions and their environment variables. Until that separate change is made, the new admin-ID list only controls Archive comment moderation.
+The existing server-side `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` remain in use for the Discord bot and announcement functions. This does not change the current password-based announcement admin login. To migrate that separately, add each moderator's Discord user ID to `archive_admins`, then update the announcement UI and Netlify functions to accept and verify Supabase Auth sessions and check `is_archive_admin()` before removing the old password/session functions and their environment variables. Until that separate change is made, the new admin-ID list only controls Archive comment moderation.
 
 Run `npm test` for admin authentication, announcement validation, and archive tests.
 ## Credits
