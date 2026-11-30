@@ -6,6 +6,7 @@ dist
 .env
 .env.*
 !.env.example
+PRIVATE_SETUP.md
 
 # logs and OS / editor files
 *.log

@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { isAdminRequest, isSameOriginRequest } from './lib/admin-auth.js'
 import { jsonResponse, parseJsonBody } from './lib/http.js'
 import { validateAnnouncement } from './lib/announcement-validation.js'
+import { sendAnnouncementNotification } from './lib/discord-announcements.js'
 
 function createStore() {
   const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env
@@ -91,6 +92,11 @@ export async function handler(event) {
       .select('id, category, title, body, signature, created_at')
       .single()
     if (error) throw error
+    try {
+      await sendAnnouncementNotification(data, new URL('/announcements', event.rawUrl).toString())
+    } catch (notificationError) {
+      console.error('Announcement was saved, but its Discord notification could not be sent:', notificationError.message)
+    }
     return jsonResponse(201, data)
   } catch (error) {
     console.error('Could not create announcement:', error.message)
