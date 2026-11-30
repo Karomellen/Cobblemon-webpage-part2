@@ -1333,6 +1333,15 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
     box-shadow: 2px 2px 0 var(--brown);
     font-size: 8px;
   }
+  .fidget-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 58px;
+    padding: 2px 6px;
+  }
+  .fidget-sound-icon { width: 12px; height: 12px; }
   .fidget-close-button { width: 26px; padding: 0; font: 700 18px/1 var(--body); }
   .fidget-icon-button:active,
   .fidget-close-button:active { transform: translate(2px, 2px); box-shadow: none; }
