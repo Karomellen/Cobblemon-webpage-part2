@@ -678,6 +678,8 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 .announcement-category.nice-to-know { background: var(--yellow); }
 .announcement-title { font-size: clamp(18px, 2.4vw, 24px) !important; }
 .announcement-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.announcement-download { justify-self: start; }
+.announcement-download-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .announcement-signature { margin-top: 4px !important; font-style: italic; text-align: right; }
 .announcement-status { padding: 24px; text-align: center; }
 .announcement-form { display: grid; gap: 14px; }

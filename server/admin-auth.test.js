@@ -8,6 +8,10 @@ import {
   verifyAdminToken,
 } from '../netlify/functions/lib/admin-auth.js'
 import { validateAnnouncement } from '../netlify/functions/lib/announcement-validation.js'
+import {
+  MAX_ANNOUNCEMENT_DOWNLOAD_SIZE,
+  validateAnnouncementDownloadUpload,
+} from '../netlify/functions/lib/announcement-downloads.js'
 import { handler as announcementsHandler } from '../netlify/functions/announcements.js'
 import { handler as loginHandler } from '../netlify/functions/admin-login.js'
 import { handler as sessionHandler } from '../netlify/functions/admin-session.js'
@@ -88,6 +92,61 @@ test('announcement validation enforces categories and field limits', () => {
   }).error, /unsupported field/)
 })
 
+test('announcement validation accepts optional ZIP attachment metadata and removal', () => {
+  const valid = {
+    category: 'Modpack changes',
+    title: 'Modpack update',
+    text: 'Download the latest modpack',
+    signature: '- Admin',
+  }
+  const attached = validateAnnouncement({
+    ...valid,
+    downloadPath: '123e4567-e89b-12d3-a456-426614174000.zip',
+    downloadFilename: 'Cobblemon-Update.zip',
+  })
+  assert.deepEqual(attached.announcement, {
+    category: valid.category,
+    title: valid.title,
+    body: valid.text,
+    signature: valid.signature,
+    download_path: '123e4567-e89b-12d3-a456-426614174000.zip',
+    download_filename: 'Cobblemon-Update.zip',
+  })
+
+  const removed = validateAnnouncement({
+    ...valid,
+    downloadPath: null,
+    downloadFilename: null,
+  })
+  assert.equal(removed.announcement.download_path, null)
+  assert.equal(removed.announcement.download_filename, null)
+
+  assert.match(validateAnnouncement({
+    ...valid,
+    downloadPath: 'not-a-uuid.zip',
+    downloadFilename: 'Cobblemon-Update.zip',
+  }).error, /ZIP download details/)
+  assert.match(validateAnnouncement({
+    ...valid,
+    downloadPath: '123e4567-e89b-12d3-a456-426614174000.zip',
+  }).error, /provided together/)
+})
+
+test('announcement ZIP uploads enforce file names and a 50 MB limit', () => {
+  assert.deepEqual(
+    validateAnnouncementDownloadUpload({ fileName: 'modpack.zip', fileSize: MAX_ANNOUNCEMENT_DOWNLOAD_SIZE }),
+    { fileName: 'modpack.zip' },
+  )
+  assert.match(
+    validateAnnouncementDownloadUpload({ fileName: 'modpack.exe', fileSize: 1024 }).error,
+    /valid filename/,
+  )
+  assert.match(
+    validateAnnouncementDownloadUpload({ fileName: 'modpack.zip', fileSize: MAX_ANNOUNCEMENT_DOWNLOAD_SIZE + 1 }).error,
+    /50 MB/,
+  )
+})
+
 test('announcement creation rejects requests without an admin session', async () => {
   const response = await announcementsHandler({
     httpMethod: 'POST',
@@ -106,6 +165,27 @@ test('announcement creation rejects requests without an admin session', async ()
 
   assert.equal(response.statusCode, 401)
   assert.deepEqual(JSON.parse(response.body), { error: 'Admin login is required.' })
+})
+
+test('announcement ZIP upload URL requests reject requests without an admin session', async () => {
+  const restore = setEnvironment({ ADMIN_SESSION_SECRET: '' })
+  try {
+    const response = await announcementsHandler({
+      httpMethod: 'POST',
+      rawUrl: 'https://cobblemon.example/api/announcements?action=upload-url',
+      queryStringParameters: { action: 'upload-url' },
+      headers: {
+        origin: 'https://cobblemon.example',
+        host: 'cobblemon.example',
+      },
+      body: JSON.stringify({ fileName: 'modpack.zip', fileSize: 1024 }),
+    })
+
+    assert.equal(response.statusCode, 401)
+    assert.deepEqual(JSON.parse(response.body), { error: 'Admin login is required.' })
+  } finally {
+    restore()
+  }
 })
 
 test('announcement deletion rejects requests without an admin session', async () => {

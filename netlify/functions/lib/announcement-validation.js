@@ -1,3 +1,8 @@
+import {
+  isValidAnnouncementDownloadPath,
+  normalizeAnnouncementDownloadFilename,
+} from './announcement-downloads.js'
+
 export const ANNOUNCEMENT_CATEGORIES = [
   'Modpack changes',
   'Events',
@@ -21,8 +26,36 @@ export function validateAnnouncement(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return { error: 'Announcement must be an object.' }
   }
-  if (Object.keys(value).some((key) => !['category', 'title', 'text', 'signature'].includes(key))) {
+  if (Object.keys(value).some((key) => ![
+    'category',
+    'title',
+    'text',
+    'signature',
+    'downloadPath',
+    'downloadFilename',
+  ].includes(key))) {
     return { error: 'Announcement contains an unsupported field.' }
+  }
+
+  const hasDownloadPath = Object.hasOwn(value, 'downloadPath')
+  const hasDownloadFilename = Object.hasOwn(value, 'downloadFilename')
+  if (hasDownloadPath !== hasDownloadFilename) {
+    return { error: 'ZIP download path and filename must be provided together.' }
+  }
+
+  let downloadPath
+  let downloadFilename
+  if (hasDownloadPath) {
+    if (value.downloadPath === null && value.downloadFilename === null) {
+      downloadPath = null
+      downloadFilename = null
+    } else {
+      downloadFilename = normalizeAnnouncementDownloadFilename(value.downloadFilename)
+      if (!downloadFilename || !isValidAnnouncementDownloadPath(value.downloadPath)) {
+        return { error: 'ZIP download details are invalid.' }
+      }
+      downloadPath = value.downloadPath
+    }
   }
 
   const { category } = value
@@ -51,12 +84,15 @@ export function validateAnnouncement(value) {
     return { error: 'Signature must be 40 characters or fewer.' }
   }
 
-  return {
-    announcement: {
-      category,
-      title,
-      body: text,
-      signature,
-    },
+  const announcement = {
+    category,
+    title,
+    body: text,
+    signature,
   }
+  if (hasDownloadPath) {
+    announcement.download_path = downloadPath
+    announcement.download_filename = downloadFilename
+  }
+  return { announcement }
 }

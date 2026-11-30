@@ -34,6 +34,8 @@ Apply `supabase/schema.sql` in the Supabase SQL editor to create the announcemen
 - `SUPABASE_URL`: the Supabase project URL.
 - `SUPABASE_SERVICE_ROLE_KEY`: the Supabase service-role key. Keep it private; Functions use it to access the announcements table.
 
+To enable optional ZIP downloads on announcements, run [`supabase/migrations/20261130_announcement_downloads.sql`](./supabase/migrations/20261130_announcement_downloads.sql) in the existing Supabase project. ZIP uploads are limited to 50 MB.
+
 The public announcement list is served by a Netlify Function. Admin creation, editing and deletion require a valid signed, HttpOnly cookie. The existing `VITE_API_BASE` remains for the separately hosted archive/status API.
 
 ### Archive comments and reactions

@@ -33,14 +33,33 @@ on conflict (id) do update set
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'announcement-downloads',
+  'announcement-downloads',
+  true,
+  52428800,
+  array['application/zip']
+)
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
 create table if not exists public.announcements (
   id uuid primary key default gen_random_uuid(),
   category text not null check (category in ('Modpack changes', 'Events', 'Nice to know')),
   title varchar(80) not null check (char_length(btrim(title)) > 0),
   body text not null check (char_length(btrim(body)) > 0),
   signature varchar(40) not null check (char_length(btrim(signature)) > 0),
+  download_path text,
+  download_filename text,
   created_at timestamptz not null default now()
 );
+
+alter table public.announcements
+  add column if not exists download_path text,
+  add column if not exists download_filename text;
 
 alter table public.announcements enable row level security;
 grant select, insert, update, delete on table public.announcements to service_role;

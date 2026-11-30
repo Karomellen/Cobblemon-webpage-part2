@@ -2,8 +2,11 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import Chips from '../components/Chips.jsx'
 import Panel from '../components/Panel.jsx'
 import { AdminContext } from '../components/AdminContext.jsx'
+import { supabase, supabaseConfigError } from '../lib/supabase.js'
 
 const API = '/api/announcements'
+const DOWNLOAD_BUCKET = 'announcement-downloads'
+const MAX_DOWNLOAD_SIZE = 50 * 1024 * 1024
 const CATEGORIES = [
   { value: 'Modpack changes', className: 'modpack' },
   { value: 'Events', className: 'events' },
@@ -27,22 +30,83 @@ function formatDate(value) {
     : new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(date)
 }
 
+function validateDownloadFile(file) {
+  if (!file.name.toLowerCase().endsWith('.zip')) return 'Choose a .zip file.'
+  if (!file.size) return 'The ZIP file is empty.'
+  if (file.size > MAX_DOWNLOAD_SIZE) return 'ZIP files must be 50 MB or smaller.'
+  return ''
+}
+
+async function discardDownloadUpload(path) {
+  const response = await fetch(`${API}?action=discard-upload`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path }),
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error || 'Uploaded ZIP could not be discarded.')
+}
+
+async function uploadDownloadFile(file) {
+  if (!supabase) throw new Error(supabaseConfigError || 'ZIP upload is unavailable.')
+
+  const response = await fetch(`${API}?action=upload-url`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fileName: file.name, fileSize: file.size }),
+  })
+  const upload = await response.json()
+  if (!response.ok) throw new Error(upload.error || 'ZIP upload could not be started.')
+
+  try {
+    const { error } = await supabase
+      .storage
+      .from(DOWNLOAD_BUCKET)
+      .uploadToSignedUrl(upload.path, upload.token, file, { contentType: 'application/zip' })
+    if (error) throw new Error(error.message)
+  } catch (error) {
+    try {
+      await discardDownloadUpload(upload.path)
+    } catch (cleanupError) {
+      console.error('Could not clean up an incomplete announcement ZIP upload:', cleanupError.message)
+    }
+    throw new Error(`ZIP upload failed: ${error.message}`)
+  }
+
+  return { downloadPath: upload.path, downloadFilename: file.name }
+}
+
 function AnnouncementForm({ initialAnnouncement, onCancel, onSubmit }) {
   const [category, setCategory] = useState(initialAnnouncement?.category ?? '')
   const [title, setTitle] = useState(initialAnnouncement?.title ?? '')
   const [text, setText] = useState(initialAnnouncement?.body ?? '')
   const [signature, setSignature] = useState(initialAnnouncement?.signature ?? '')
+  const [downloadFile, setDownloadFile] = useState(null)
+  const [removeDownload, setRemoveDownload] = useState(false)
+  const [downloadError, setDownloadError] = useState('')
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const downloadInputRef = useRef(null)
   const wordCount = countWords(text)
   const isValid = Boolean(category && title.trim() && text.trim() && signature.trim())
+
+  const selectDownloadFile = (event) => {
+    const file = event.target.files?.[0] ?? null
+    const validationError = file ? validateDownloadFile(file) : ''
+    setDownloadError(validationError)
+    setDownloadFile(validationError ? null : file)
+    if (validationError) event.target.value = ''
+    if (file && !validationError) setRemoveDownload(false)
+  }
 
   const submit = async (event) => {
     event.preventDefault()
     setError('')
     setIsSubmitting(true)
     try {
-      await onSubmit({ category, title, text, signature })
+      await onSubmit({ category, title, text, signature, downloadFile, removeDownload })
     } catch (submitError) {
       setError(submitError.message)
     } finally {
@@ -86,10 +150,45 @@ function AnnouncementForm({ initialAnnouncement, onCancel, onSubmit }) {
           required
         />
       </label>
+      <label>
+        Optional modpack ZIP (max 50 MB)
+        <input
+          ref={downloadInputRef}
+          type="file"
+          accept=".zip,application/zip"
+          onChange={selectDownloadFile}
+          disabled={isSubmitting}
+        />
+      </label>
+      {downloadError && <p className="admin-form-error" role="alert">{downloadError}</p>}
+      {downloadFile && (
+        <p className="announcement-download-status">
+          Selected: {downloadFile.name}{initialAnnouncement?.download_filename ? ' (replaces current ZIP)' : ''}
+        </p>
+      )}
+      {!downloadFile && initialAnnouncement?.download_filename && !removeDownload && (
+        <div className="announcement-download-status">
+          <span>Current ZIP: {initialAnnouncement.download_filename}</span>
+          <button
+            type="button"
+            className="btn small"
+            onClick={() => {
+              setRemoveDownload(true)
+              if (downloadInputRef.current) downloadInputRef.current.value = ''
+            }}
+            disabled={isSubmitting}
+          >
+            Remove ZIP
+          </button>
+        </div>
+      )}
+      {removeDownload && <p className="announcement-download-status">The ZIP will be removed when you save.</p>}
       {error && <p className="admin-form-error" role="alert">{error}</p>}
       <div className="announcement-form-actions">
-        <button type="submit" className="btn primary" disabled={!isValid || wordCount > 500 || isSubmitting}>
-          {isSubmitting ? 'Saving…' : initialAnnouncement ? 'Save changes' : 'Post announcement'}
+        <button type="submit" className="btn primary" disabled={!isValid || wordCount > 500 || Boolean(downloadError) || isSubmitting}>
+          {isSubmitting
+            ? downloadFile ? 'Uploading ZIP…' : 'Saving…'
+            : initialAnnouncement ? 'Save changes' : 'Post announcement'}
         </button>
         <button type="button" className="btn" onClick={onCancel} disabled={isSubmitting}>Cancel</button>
       </div>
@@ -139,17 +238,34 @@ export default function Announcements() {
     }
   }, [])
 
-  const saveAnnouncement = async (announcement, id = null) => {
-    const url = id ? `${API}?id=${encodeURIComponent(id)}` : API
-    const response = await fetch(url, {
-      method: id ? 'PUT' : 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(announcement),
-    })
-    const data = await response.json()
-    if (!response.ok) {
-      throw new Error(data.error || `Announcement could not be ${id ? 'updated' : 'saved'}.`)
+  const saveAnnouncement = async ({ downloadFile, removeDownload, ...announcement }, id = null) => {
+    let uploadedPath = null
+    let data
+    try {
+      const attachment = downloadFile
+        ? await uploadDownloadFile(downloadFile)
+        : removeDownload ? { downloadPath: null, downloadFilename: null } : {}
+      uploadedPath = attachment.downloadPath ?? null
+      const url = id ? `${API}?id=${encodeURIComponent(id)}` : API
+      const response = await fetch(url, {
+        method: id ? 'PUT' : 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...announcement, ...attachment }),
+      })
+      data = await response.json()
+      if (!response.ok) {
+        throw new Error(data.error || `Announcement could not be ${id ? 'updated' : 'saved'}.`)
+      }
+    } catch (saveError) {
+      if (uploadedPath) {
+        try {
+          await discardDownloadUpload(uploadedPath)
+        } catch (cleanupError) {
+          console.error('Could not clean up an unlinked announcement ZIP:', cleanupError.message)
+        }
+      }
+      throw saveError
     }
     loadControllerRef.current?.abort()
     loadControllerRef.current = null
@@ -275,6 +391,15 @@ export default function Announcements() {
                 </div>
                 <h2 className="announcement-title">{announcement.title}</h2>
                 <p className="announcement-body">{announcement.body}</p>
+                {announcement.download_url && (
+                  <a
+                    className="btn primary announcement-download"
+                    href={announcement.download_url}
+                    download={announcement.download_filename}
+                  >
+                    Download modpack
+                  </a>
+                )}
                 <p className="announcement-signature">{announcement.signature}</p>
                 {isAdmin && confirmDeleteId === announcement.id && (
                   <div className="announcement-delete-confirm" role="group" aria-label="Confirm announcement deletion">
