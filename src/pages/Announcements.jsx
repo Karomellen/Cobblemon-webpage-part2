@@ -61,10 +61,11 @@ async function uploadDownloadFile(file) {
   if (!response.ok) throw new Error(upload.error || 'ZIP upload could not be started.')
 
   try {
+    const zipFile = new File([file], file.name, { type: 'application/zip' })
     const { error } = await supabase
       .storage
       .from(DOWNLOAD_BUCKET)
-      .uploadToSignedUrl(upload.path, upload.token, file, { contentType: 'application/zip' })
+      .uploadToSignedUrl(upload.path, upload.token, zipFile, { contentType: 'application/zip' })
     if (error) throw new Error(error.message)
   } catch (error) {
     try {
