@@ -1060,7 +1060,7 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   position: absolute;
   right: calc(10% - 20px);
   bottom: calc(100% + 30px);
-  z-index: 2;
+  z-index: -1;
   width: 204px;
   image-rendering: pixelated;
   pointer-events: none;
@@ -2001,6 +2001,9 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
       max-height: 70dvh;
       transform-origin: bottom center;
     }
+  }
+  @media (max-width: 767px) {
+    .fidget-widget { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .fidget-panel { animation: none; }
