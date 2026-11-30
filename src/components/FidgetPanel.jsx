@@ -3,18 +3,18 @@ import { useEffect, useRef, useState } from 'react'
 const DIAL_STEP = 30
 const DIAL_STEPS = 360 / DIAL_STEP
 const RADIO_STATIONS = [
-  'COCOA FM',
-  'SNOW 101.2',
-  'BAKERY BEATS',
-  'DAYCARE RADIO',
-  'VILLAGE NEWS',
-  'FROSTY FOLK',
-  'CABIN JAZZ',
-  'NORTH WIND',
-  'MITTEN MIX',
-  'SLEIGH BELLS',
-  'ICICLE INDIE',
-  'NIGHT OWL FM',
+  'Kosama',
+  'Spork',
+  '3 player tycoon',
+  'I guess',
+  'Kill that guy',
+  'YAP',
+  'Ska ta deg',
+  'Lyst på eple?',
+  'Bingus bongus',
+  'Eg e i lofte',
+  'nai nai',
+  'By my beard',
 ]
 const SKY_STARS = [
   { left: 9, top: 16 },
@@ -56,29 +56,49 @@ function makeConfetti() {
   })
 }
 
-function makeSnowPuffs() {
-  return Array.from({ length: 10 }, (_, index) => {
-    const side = index % 2 === 0 ? -1 : 1
-    return {
-      id: `${Date.now()}-${index}`,
-      style: {
-        '--snow-puff-x': `${side * (18 + Math.random() * 42)}px`,
-        '--snow-puff-y': `${-8 - Math.random() * 36}px`,
-        '--snow-puff-size': `${3 + Math.round(Math.random() * 3)}px`,
-      },
-    }
-  })
+// From Uiverse.io by KSAplay - https://uiverse.io/KSAplay/angry-wasp-95
+// MIT License, Copyright (c) KSAplay (Kenny)
+function CarmenTorch({ isOn, onToggle }) {
+  return (
+    <section className="fidget-item fidget-torch-item">
+      <div className="fidget-item-heading">
+        <h3>Turn on da light plz</h3>
+      </div>
+      <label className="fidget-torch-control">
+        <span className="fidget-torch-caption">Click me!</span>
+        <input
+          className="fidget-torch-input"
+          type="checkbox"
+          checked={isOn}
+          onChange={(event) => onToggle(event.target.checked)}
+          aria-label={isOn ? "Turn Carmen's torch off" : "Light Carmen's torch"}
+        />
+        <span className="fidget-torch-checkmark" aria-hidden="true" />
+        <span className="fidget-torch-visual" aria-hidden="true">
+          <span className="fidget-torch-head">
+            {['top', 'left', 'right'].map((face) => (
+              <span key={face} className={`fidget-torch-face fidget-torch-face-${face}`}>
+                {Array.from({ length: 4 }, (_, index) => <span key={index} />)}
+              </span>
+            ))}
+          </span>
+          <span className="fidget-torch-stick">
+            {['left', 'right'].map((side) => (
+              <span key={side} className={`fidget-torch-side fidget-torch-side-${side}`}>
+                {Array.from({ length: 16 }, (_, index) => <span key={index} />)}
+              </span>
+            ))}
+          </span>
+        </span>
+      </label>
+    </section>
+  )
 }
 
 export default function FidgetPanel() {
   const [isOpen, setIsOpen] = useState(false)
   const [isMuted, setIsMuted] = useState(getSavedMutePreference)
-  const [snowballClicks, setSnowballClicks] = useState(0)
-  const [isSnowmanPlopped, setIsSnowmanPlopped] = useState(false)
-  const [isSnowballHolding, setIsSnowballHolding] = useState(false)
-  const [snowballHoldProgress, setSnowballHoldProgress] = useState(0)
-  const [squishKey, setSquishKey] = useState(0)
-  const [snowPuffs, setSnowPuffs] = useState([])
+  const [isTorchOn, setIsTorchOn] = useState(false)
   const [poppedBubbles, setPoppedBubbles] = useState([false, false, false])
   const [isSwitchOn, setIsSwitchOn] = useState(false)
   const [auroraValue, setAuroraValue] = useState(38)
@@ -90,9 +110,6 @@ export default function FidgetPanel() {
   const sliderMotionRef = useRef({ value: null, time: 0 })
   const dialRef = useRef(null)
   const dialStepRef = useRef(0)
-  const snowballHoldStartedAtRef = useRef(0)
-  const snowballHoldDurationRef = useRef(0)
-  const plopTimeoutRef = useRef(null)
 
   const ensureAudioEngine = (initialVolume = isMuted ? 0 : 0.15) => {
     if (audioEngineRef.current) return audioEngineRef.current
@@ -223,31 +240,6 @@ export default function FidgetPanel() {
     }, immediate ? 80 : 260)
   }
 
-  const playSnowballCrunch = (heldForMs) => {
-    const holdAmount = Math.min(heldForMs / 1400, 1)
-    const grainCount = 4
-    for (let index = 0; index < grainCount; index += 1) {
-      playNoiseBurst({
-        duration: 0.055 + holdAmount * 0.065,
-        cutoff: 1550 - holdAmount * 700,
-        q: 0.65,
-        volume: 0.22,
-        attack: 0.009,
-        delay: index * (0.027 + holdAmount * 0.018),
-        type: 'bandpass',
-      })
-    }
-    playNoiseBurst({
-      duration: 0.2 + holdAmount * 0.12,
-      cutoff: 950 - holdAmount * 300,
-      q: 0.5,
-      volume: 0.18,
-      attack: 0.045 + holdAmount * 0.035,
-      delay: 0.015,
-      type: 'lowpass',
-    })
-  }
-
   const playBubblePop = (isUnpopping, bubbleIndex) => {
     const bubbleTone = bubbleIndex * 170
     const popVolume = isUnpopping ? 0.28 : 0.48
@@ -281,6 +273,22 @@ export default function FidgetPanel() {
   const playWoodTock = () => {
     playNoiseBurst({ duration: 0.055, cutoff: 780, q: 0.6, volume: 0.34, attack: 0.001, type: 'bandpass' })
     playNoiseBurst({ duration: 0.09, cutoff: 420, q: 0.5, volume: 0.12, attack: 0.002, delay: 0.012 })
+  }
+
+  const playTorchIgnite = () => {
+    playNoiseBurst({ duration: 0.11, cutoff: 2600, q: 0.55, volume: 0.28, attack: 0.002, type: 'bandpass' })
+    playNoiseBurst({ duration: 0.26, cutoff: 950, q: 0.5, volume: 0.16, attack: 0.045, delay: 0.025 })
+    for (let index = 0; index < 3; index += 1) {
+      playNoiseBurst({
+        duration: 0.025 + Math.random() * 0.02,
+        cutoff: 2100 + Math.random() * 700,
+        q: 0.85,
+        volume: 0.08,
+        attack: 0.001,
+        delay: 0.06 + index * 0.045,
+        type: 'bandpass',
+      })
+    }
   }
 
   const playRadioClick = () => {
@@ -361,26 +369,7 @@ export default function FidgetPanel() {
     }
   }, [confetti])
 
-  useEffect(() => {
-    const timeout = snowPuffs.length
-      ? window.setTimeout(() => setSnowPuffs([]), 700)
-      : undefined
-    return () => {
-      if (timeout) window.clearTimeout(timeout)
-    }
-  }, [snowPuffs])
-
-  useEffect(() => {
-    if (!isSnowballHolding) return undefined
-    const interval = window.setInterval(() => {
-      const elapsed = Date.now() - snowballHoldStartedAtRef.current
-      setSnowballHoldProgress(Math.min(elapsed / 1400, 1))
-    }, 40)
-    return () => window.clearInterval(interval)
-  }, [isSnowballHolding])
-
   useEffect(() => () => {
-    if (plopTimeoutRef.current) window.clearTimeout(plopTimeoutRef.current)
     if (sliderSoundRef.current?.silenceTimer) window.clearTimeout(sliderSoundRef.current.silenceTimer)
     if (sliderSoundRef.current?.stopTimer) window.clearTimeout(sliderSoundRef.current.stopTimer)
     if (audioEngineRef.current && audioEngineRef.current.context.state !== 'closed') {
@@ -410,25 +399,9 @@ export default function FidgetPanel() {
     selectDialStep(dialStepRef.current + direction)
   }
 
-  const squishSnowball = () => {
-    if (isSnowmanPlopped) return
-    const nextCount = snowballClicks + 1
-    const heldForMs = snowballHoldDurationRef.current
-    snowballHoldDurationRef.current = 0
-    setSnowballClicks(nextCount)
-    setSquishKey((key) => key + 1)
-    setSnowPuffs(makeSnowPuffs())
-    playSnowballCrunch(heldForMs)
-    if (nextCount >= 10) {
-      playNoiseBurst({ duration: 0.38, cutoff: 850, q: 0.55, volume: 0.3, attack: 0.15 })
-      setIsSnowmanPlopped(true)
-      plopTimeoutRef.current = window.setTimeout(() => {
-        setIsSnowmanPlopped(false)
-        setSnowballClicks(0)
-        setSquishKey(0)
-        plopTimeoutRef.current = null
-      }, 3200)
-    }
+  const toggleTorch = (isOn) => {
+    setIsTorchOn(isOn)
+    if (isOn) playTorchIgnite()
   }
 
   const burstConfetti = () => {
@@ -482,71 +455,11 @@ export default function FidgetPanel() {
           </header>
 
           <div className="fidget-panel-content">
-            <section className="fidget-item">
-              <div className="fidget-item-heading">
-                <h3>Snowball squish</h3>
-                <span className="fidget-snowball-count">{snowballClicks}/10</span>
-              </div>
-              <button
-                type="button"
-                className={`fidget-snowball-button${isSnowballHolding ? ' is-holding' : ''}`}
-                aria-label={isSnowmanPlopped ? 'A tiny snowman; wait for it to melt' : 'Squish the snowball'}
-                disabled={isSnowmanPlopped}
-                onPointerDown={(event) => {
-                  event.currentTarget.setPointerCapture(event.pointerId)
-                  snowballHoldStartedAtRef.current = Date.now()
-                  setSnowballHoldProgress(0)
-                  setIsSnowballHolding(true)
-                }}
-                onPointerUp={() => {
-                  snowballHoldDurationRef.current = Date.now() - snowballHoldStartedAtRef.current
-                  setIsSnowballHolding(false)
-                  setSnowballHoldProgress(0)
-                }}
-                onPointerCancel={() => {
-                  snowballHoldDurationRef.current = 0
-                  setIsSnowballHolding(false)
-                  setSnowballHoldProgress(0)
-                }}
-                onClick={squishSnowball}
-              >
-                {snowPuffs.map(({ id, style }) => (
-                  <span key={id} className="fidget-snow-puff" style={style} aria-hidden="true" />
-                ))}
-                {isSnowmanPlopped ? (
-                  <span className="fidget-snowman" aria-hidden="true">
-                    <span className="fidget-snowman-head">
-                      <i />
-                      <i />
-                      <b />
-                    </span>
-                    <span className="fidget-snowman-body" />
-                    <span className="fidget-snowman-arm fidget-snowman-arm-left" />
-                    <span className="fidget-snowman-arm fidget-snowman-arm-right" />
-                  </span>
-                ) : (
-                  <span
-                    key={squishKey}
-                    className={`fidget-snowball${squishKey ? ' is-squishing' : ''}`}
-                    style={{
-                      transform: `scale(${1 + Math.min(snowballClicks, 9) * 0.055}) scaleX(${1 + snowballHoldProgress * 0.5}) scaleY(${1 - snowballHoldProgress * 0.4})`,
-                    }}
-                    onAnimationEnd={() => setSquishKey(0)}
-                  >
-                    <i />
-                    <i />
-                    <b />
-                  </span>
-                )}
-                <span className="fidget-snowball-caption">
-                  {isSnowmanPlopped ? 'PLOP!' : isSnowballHolding ? 'SQUISH...' : 'SNOWBALL!'}
-                </span>
-              </button>
-            </section>
+            <CarmenTorch isOn={isTorchOn} onToggle={toggleTorch} />
 
             <section className="fidget-item">
               <div className="fidget-item-heading">
-                <h3>Pop-it</h3>
+                <h3>Poppama</h3>
                 <button
                   type="button"
                   className="fidget-text-button"
@@ -714,7 +627,7 @@ export default function FidgetPanel() {
             </section>
 
             <section className="fidget-item fidget-confetti-item">
-              <h3>Snow party</h3>
+              <h3>POM POM CLAT</h3>
               <div className="fidget-confetti-wrap">
                 <button type="button" className="fidget-confetti-button" onClick={burstConfetti}>
                   Let it pop!
