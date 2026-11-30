@@ -1119,6 +1119,39 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   .archive-grid-message { grid-column: 1 / -1; }
   .archive-interaction-error { color: var(--red); font-size: 13px; }
   .archive-reactions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 12px 0; }
+  .reaction-button-wrap { position: relative; display: inline-flex; }
+  .reaction-button-wrap:hover,
+  .reaction-button-wrap:focus-within { z-index: 20; }
+  .reaction-tooltip {
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 50%;
+    z-index: 30;
+    width: max-content;
+    max-width: min(240px, calc(100vw - 24px));
+    max-height: 180px;
+    overflow-y: auto;
+    padding: 8px 10px;
+    border: 2px solid var(--brown);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--brown);
+    box-shadow: var(--shadow-sm);
+    font: 600 12px/1.4 var(--body);
+    text-align: left;
+    white-space: normal;
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(-50%, 4px);
+    transition: opacity 100ms ease, transform 100ms ease, visibility 100ms;
+  }
+  .reaction-tooltip > span { display: block; overflow-wrap: anywhere; }
+  .reaction-button-wrap:hover .reaction-tooltip,
+  .reaction-button-wrap:focus-within .reaction-tooltip {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
   .archive-reaction-button,
   .archive-comment-count {
     display: inline-flex;

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import Panel from '../components/Panel.jsx'
 import ProfileCards from '../components/ProfileCards.jsx'
+import CalendarReactions from '../components/CalendarReactions.jsx'
 import { spriteSrc } from '../sprites.js'
 import { CHRISTMAS_CALENDAR } from '../data/christmasCalendar.js'
 
@@ -212,6 +213,7 @@ function Recap() {
               </motion.button>
             )}
           </AnimatePresence>
+          <CalendarReactions day={selectedDay} isVisible={isOpened} />
         </motion.div>
         <button
           className="round-btn"

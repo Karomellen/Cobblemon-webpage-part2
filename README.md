@@ -53,7 +53,7 @@ Set it up in this order:
    - `http://localhost:5173/**`
    - `https://<your-netlify-site>.netlify.app/**`
    Add your custom domain too if the site uses one. OAuth returns the user to the page where they started login.
-5. **Create the interaction tables and policies.** In Supabase **SQL Editor**, run [`supabase/migrations/20261129_archive_interactions.sql`](./supabase/migrations/20261129_archive_interactions.sql) after the existing [`supabase/schema.sql`](./supabase/schema.sql). The migration creates the public read policies, own-user write policies, automatic first-login Discord profiles, and an admin-ID table.
+5. **Create the interaction tables and policies.** In Supabase **SQL Editor**, run [`supabase/migrations/20261129_archive_interactions.sql`](./supabase/migrations/20261129_archive_interactions.sql) after the existing [`supabase/schema.sql`](./supabase/schema.sql), then run [`supabase/migrations/20261201_calendar_reactions.sql`](./supabase/migrations/20261201_calendar_reactions.sql). These migrations create the public read policies, own-user write policies, automatic first-login Discord profiles, and an admin-ID table, plus reactions for each calendar day.
 6. **Add moderators by Discord user ID.** In Discord, enable Developer Mode, right-click each moderator, and choose **Copy User ID**. Run this in the SQL Editor for each ID:
    ```sql
    insert into public.archive_admins (discord_user_id)

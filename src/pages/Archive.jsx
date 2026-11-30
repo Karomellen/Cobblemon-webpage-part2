@@ -3,6 +3,7 @@ import ImageCarousel from '../components/ImageCarousel.jsx'
 import ArchivePhotoInteractions, { ArchiveReactionBar } from '../components/ArchivePhotoInteractions.jsx'
 import { useDiscordAuth } from '../components/DiscordAuthContext.jsx'
 import Panel from '../components/Panel.jsx'
+import { addDiscordNamesToReactions, getDiscordDisplayName } from '../lib/reaction-profiles.js'
 import { supabase, supabaseConfigError } from '../lib/supabase.js'
 
 const API = import.meta.env.VITE_API_BASE ?? ''
@@ -158,13 +159,14 @@ export default function Archive() {
       ])
       if (reactionResult.error) throw reactionResult.error
       if (commentResult.error) throw commentResult.error
+      const reactionsWithNames = await addDiscordNamesToReactions(reactionResult.data)
 
       const counts = {}
       for (const comment of commentResult.data) {
         counts[comment.photo_id] = (counts[comment.photo_id] ?? 0) + 1
       }
       if (active) {
-        setReactions(reactionResult.data)
+        setReactions(reactionsWithNames)
         setCommentCounts(counts)
         setAreInteractionsReady(true)
       }
@@ -254,6 +256,7 @@ export default function Archive() {
         photo_id: photoId,
         user_id: user.id,
         type,
+        discord_name: getDiscordDisplayName(user),
       }])
     }
 

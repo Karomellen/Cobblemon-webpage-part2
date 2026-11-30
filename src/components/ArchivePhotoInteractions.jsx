@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useDiscordAuth } from './DiscordAuthContext.jsx'
+import ReactionButton from './ReactionButton.jsx'
 import { supabase, supabaseConfigError } from '../lib/supabase.js'
+import { getDiscordDisplayName } from '../lib/reaction-profiles.js'
 
 const REACTION_TYPES = [
   { type: 'heart', emoji: '❤️', label: 'Heart' },
@@ -27,31 +29,28 @@ export function ArchiveReactionBar({
   isReady = true,
 }) {
   return (
-    <div className="archive-reactions" aria-label="Photo reactions">
+    <div className="archive-reactions" role="group" aria-label="Photo reactions">
       {REACTION_TYPES.map(({ type, emoji, label }) => {
-        const count = reactions.filter((reaction) => (
+        const matchingReactions = reactions.filter((reaction) => (
           reaction.photo_id === photoId && reaction.type === type
-        )).length
-        const isActive = Boolean(user && reactions.some((reaction) => (
-          reaction.photo_id === photoId
-          && reaction.type === type
-          && reaction.user_id === user.id
+        ))
+        const isActive = Boolean(user && matchingReactions.some((reaction) => (
+          reaction.user_id === user.id
         )))
         const isPending = pendingReactions.has(`${photoId}:${type}`)
 
         return (
-          <button
+          <ReactionButton
             key={type}
-            type="button"
-            className={`archive-reaction-button${isActive ? ' is-active' : ''}`}
-            aria-label={`${label}, ${count}${isActive ? ', selected' : ''}`}
-            aria-pressed={isActive}
-            disabled={isPending || (Boolean(user) && !isReady)}
+            emoji={emoji}
+            label={label}
+            count={matchingReactions.length}
+            people={matchingReactions.map((reaction) => reaction.discord_name)}
+            isActive={isActive}
+            isPending={isPending}
+            disabled={Boolean(user) && !isReady}
             onClick={() => (user ? onToggle(photoId, type) : onLoginRequired(photoId))}
-          >
-            <span aria-hidden="true">{emoji}</span>
-            <span>{count}</span>
-          </button>
+          />
         )
       })}
     </div>
@@ -78,13 +77,6 @@ function formatRelativeTime(value) {
     Math.round(seconds / length),
     unit,
   )
-}
-
-function getUserName(user) {
-  return user?.user_metadata?.global_name
-    || user?.user_metadata?.full_name
-    || user?.user_metadata?.name
-    || 'Discord user'
 }
 
 export default function ArchivePhotoInteractions({
@@ -202,7 +194,7 @@ export default function ArchivePhotoInteractions({
       if (error) throw error
 
       const profile = {
-        discord_name: getUserName(user),
+        discord_name: getDiscordDisplayName(user),
         avatar_url: user.user_metadata?.avatar_url ?? null,
       }
       const updatedComments = [...comments, { ...data, profile }]
