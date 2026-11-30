@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import Hearts from './Hearts.jsx'
@@ -42,6 +42,10 @@ export default function Layout() {
   const [logoutError, setLogoutError] = useState('')
   const [discordActionError, setDiscordActionError] = useState('')
   const [isDiscordActionPending, setIsDiscordActionPending] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const mobileMenuRef = useRef(null)
+  const mobileMenuButtonRef = useRef(null)
+  const firstMobileLinkRef = useRef(null)
 
   const discordName = discordUser?.user_metadata?.global_name
     || discordUser?.user_metadata?.full_name
@@ -52,6 +56,38 @@ export default function Layout() {
   useEffect(() => {
     document.title = PAGE_TITLES[pathname] ?? 'Cobblemon Part 2'
   }, [pathname])
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return undefined
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const focusFrame = window.requestAnimationFrame(() => firstMobileLinkRef.current?.focus())
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsMobileMenuOpen(false)
+        mobileMenuButtonRef.current?.focus()
+      }
+    }
+    const handlePointerDown = (event) => {
+      if (!mobileMenuRef.current?.contains(event.target)) setIsMobileMenuOpen(false)
+    }
+    const handleResize = () => {
+      if (window.innerWidth >= 768) setIsMobileMenuOpen(false)
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('pointerdown', handlePointerDown)
+    window.addEventListener('resize', handleResize)
+
+    return () => {
+      window.cancelAnimationFrame(focusFrame)
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('pointerdown', handlePointerDown)
+      window.removeEventListener('resize', handleResize)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [isMobileMenuOpen])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -174,27 +210,6 @@ export default function Layout() {
                 >
                   Log out
                 </button>
-                <details className="hud-discord-mobile-menu">
-                  <summary aria-label={`Account options for ${discordName}`}>
-                    {discordAvatar ? (
-                      <img className="hud-discord-avatar" src={discordAvatar} alt="" />
-                    ) : (
-                      <span className="hud-discord-avatar hud-discord-avatar-placeholder" aria-hidden="true">
-                        {discordName.slice(0, 1).toUpperCase()}
-                      </span>
-                    )}
-                  </summary>
-                  <div className="hud-discord-mobile-popover">
-                    <button
-                      type="button"
-                      className="btn small hud-discord-logout"
-                      onClick={handleDiscordLogout}
-                      disabled={isDiscordActionPending}
-                    >
-                      Log out
-                    </button>
-                  </div>
-                </details>
               </div>
             ) : (
               <button
@@ -212,6 +227,81 @@ export default function Layout() {
                 <button type="button" className="btn small admin-logout" onClick={logout}>Log out</button>
               </div>
             )}
+            <div className="hud-mobile-menu" ref={mobileMenuRef}>
+              <button
+                ref={mobileMenuButtonRef}
+                type="button"
+                className={`hud-menu-toggle${isMobileMenuOpen ? ' is-open' : ''}`}
+                aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="hud-mobile-menu-panel"
+                onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+              >
+                <span className="hud-menu-icon" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              </button>
+              <div
+                id="hud-mobile-menu-panel"
+                className="hud-mobile-menu-panel"
+                hidden={!isMobileMenuOpen}
+              >
+                <nav className="hud-mobile-nav" aria-label="Mobile main">
+                  {NAV.map(({ to, label }, index) => (
+                    <NavLink
+                      key={to}
+                      ref={index === 0 ? firstMobileLinkRef : undefined}
+                      to={to}
+                      className={({ isActive }) => `hud-link${isActive ? ' active' : ''}`}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      {label}
+                    </NavLink>
+                  ))}
+                </nav>
+                {discordUser ? (
+                  <div className="hud-mobile-account">
+                    <div className="hud-discord-profile">
+                      {discordAvatar ? (
+                        <img className="hud-discord-avatar" src={discordAvatar} alt="" />
+                      ) : (
+                        <span className="hud-discord-avatar hud-discord-avatar-placeholder" aria-hidden="true">
+                          {discordName.slice(0, 1).toUpperCase()}
+                        </span>
+                      )}
+                      <span className="hud-discord-name" title={discordName}>{discordName}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn small hud-discord-logout"
+                      onClick={handleDiscordLogout}
+                      disabled={isDiscordActionPending}
+                    >
+                      Log out
+                    </button>
+                  </div>
+                ) : (
+                  <div className="hud-mobile-account">
+                    <button
+                      type="button"
+                      className="btn small primary hud-mobile-login"
+                      onClick={handleDiscordLogin}
+                      disabled={isDiscordAuthLoading || isDiscordActionPending}
+                    >
+                      Log in with Discord
+                    </button>
+                  </div>
+                )}
+                {isAdmin && (
+                  <div className="hud-mobile-admin-controls">
+                    <span className="admin-mode-badge">Admin mode</span>
+                    <button type="button" className="btn small admin-logout" onClick={logout}>Log out</button>
+                  </div>
+                )}
+              </div>
+            </div>
           </header>
 
           {discordActionError && <p className="discord-auth-error" role="alert">{discordActionError}</p>}
