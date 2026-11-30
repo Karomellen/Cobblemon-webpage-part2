@@ -678,7 +678,7 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 .announcement-category.nice-to-know { background: var(--yellow); }
 .announcement-title { font-size: clamp(18px, 2.4vw, 24px) !important; }
 .announcement-body { white-space: pre-wrap; overflow-wrap: anywhere; }
-.announcement-download { justify-self: start; }
+.announcement-download { justify-self: start; max-width: 100%; overflow-wrap: anywhere; text-transform: none; }
 .announcement-download-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .announcement-signature { margin-top: 4px !important; font-style: italic; text-align: right; }
 .announcement-status { padding: 24px; text-align: center; }
@@ -702,6 +702,23 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 .announcement-form select:focus-visible,
 .announcement-form textarea:focus-visible,
 .admin-login-modal input:focus-visible { outline: 3px dashed var(--red); outline-offset: 3px; }
+.announcement-form input[type="file"]::file-selector-button {
+  min-height: 36px;
+  margin-right: 10px;
+  padding: 0 12px;
+  border: var(--line);
+  border-radius: 8px;
+  background: var(--yellow);
+  color: var(--brown);
+  box-shadow: var(--shadow-sm);
+  font: 700 13px var(--display);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 80ms linear, box-shadow 80ms linear;
+}
+.announcement-form input[type="file"]::file-selector-button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--brown); }
+.announcement-form input[type="file"]::file-selector-button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--brown); }
+.announcement-form input[type="file"]::file-selector-button:focus-visible { outline: 3px dashed var(--red); outline-offset: 3px; }
 .announcement-word-count { justify-self: end; color: var(--muted); font-size: 13px; }
 .announcement-word-count.is-over-limit,
 .admin-form-error { color: var(--red); }

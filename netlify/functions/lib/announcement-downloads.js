@@ -67,11 +67,19 @@ export async function removeAnnouncementDownload(store, path) {
 }
 
 export function addAnnouncementDownloadUrl(store, announcement) {
-  const { download_path: downloadPath, ...publicAnnouncement } = announcement
+  const {
+    download_path: downloadPath,
+    download_filename: downloadFilename,
+    ...publicAnnouncement
+  } = announcement
   return {
     ...publicAnnouncement,
+    download_filename: downloadFilename,
     download_url: downloadPath
-      ? store.storage.from(ANNOUNCEMENT_DOWNLOAD_BUCKET).getPublicUrl(downloadPath).data.publicUrl
+      ? store.storage
+        .from(ANNOUNCEMENT_DOWNLOAD_BUCKET)
+        .getPublicUrl(downloadPath, { download: downloadFilename })
+        .data.publicUrl
       : null,
   }
 }

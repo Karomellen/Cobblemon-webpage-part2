@@ -9,6 +9,8 @@ import {
 } from '../netlify/functions/lib/admin-auth.js'
 import { validateAnnouncement } from '../netlify/functions/lib/announcement-validation.js'
 import {
+  addAnnouncementDownloadUrl,
+  ANNOUNCEMENT_DOWNLOAD_BUCKET,
   MAX_ANNOUNCEMENT_DOWNLOAD_SIZE,
   validateAnnouncementDownloadUpload,
 } from '../netlify/functions/lib/announcement-downloads.js'
@@ -145,6 +147,35 @@ test('announcement ZIP uploads enforce file names and a 50 MB limit', () => {
     validateAnnouncementDownloadUpload({ fileName: 'modpack.zip', fileSize: MAX_ANNOUNCEMENT_DOWNLOAD_SIZE + 1 }).error,
     /50 MB/,
   )
+})
+
+test('announcement download URLs preserve the uploaded filename', () => {
+  let urlOptions
+  const store = {
+    storage: {
+      from(bucket) {
+        assert.equal(bucket, ANNOUNCEMENT_DOWNLOAD_BUCKET)
+        return {
+          getPublicUrl(path, options) {
+            assert.equal(path, '123e4567-e89b-12d3-a456-426614174000.zip')
+            urlOptions = options
+            return { data: { publicUrl: 'https://storage.example/download?filename=modpack.zip' } }
+          },
+        }
+      },
+    },
+  }
+
+  const result = addAnnouncementDownloadUrl(store, {
+    id: 'announcement-id',
+    download_path: '123e4567-e89b-12d3-a456-426614174000.zip',
+    download_filename: 'Cobblemon Update.zip',
+  })
+
+  assert.deepEqual(urlOptions, { download: 'Cobblemon Update.zip' })
+  assert.equal(result.download_filename, 'Cobblemon Update.zip')
+  assert.equal(result.download_url, 'https://storage.example/download?filename=modpack.zip')
+  assert.equal(Object.hasOwn(result, 'download_path'), false)
 })
 
 test('announcement creation rejects requests without an admin session', async () => {

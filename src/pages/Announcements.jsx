@@ -396,9 +396,8 @@ export default function Announcements() {
                   <a
                     className="btn primary announcement-download"
                     href={announcement.download_url}
-                    download={announcement.download_filename}
                   >
-                    Download modpack
+                    {announcement.download_filename}
                   </a>
                 )}
                 <p className="announcement-signature">{announcement.signature}</p>
