@@ -328,6 +328,7 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 
 
 .recap > *:not(.ghost, .gutter) { position: relative; z-index: 1; }
+.recap > .recap-body { z-index: 3; }
 .ghost {
   position: absolute;
   inset: 0;
