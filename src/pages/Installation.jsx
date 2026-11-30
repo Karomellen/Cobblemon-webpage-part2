@@ -16,8 +16,8 @@ const STEPS = [
     src: '/Install-Steps/Step_3.png',
   },
   {
-    description: 'Click the little Play button in the top-right corner.',
-    src: '/Install-Steps/Step_4.png',
+    description: 'No scary files here! Choose all files NOT "CurseForge files only" then press play in Curseforge client :3',
+    src: '/Install-Steps/step_4new.png',
   },
 ].map(({ description, src }, index) => ({
   number: index + 1,
