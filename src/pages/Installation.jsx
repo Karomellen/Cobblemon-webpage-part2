@@ -214,9 +214,13 @@ export default function Installation() {
             <h1>Installation tutorial</h1>
             <p>Follow these easy steps to get the Cobblemon modpack ready. You'll be catching Pokémon in the snow in no time!</p>
           </div>
-          <button type="button" className="btn install-download" aria-disabled="true" title="The modlist ZIP will be available soon.">
+          <a
+            className="btn install-download"
+            href="/downloads/A%20Very%20Cobblemon%20Christmas%201.0.zip"
+            download="A Very Cobblemon Christmas 1.0.zip"
+          >
             Download zip
-          </button>
+          </a>
         </div>
       </Panel>
 
