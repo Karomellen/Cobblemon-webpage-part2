@@ -1026,6 +1026,50 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 .faq summary::marker { color: var(--red); }
 .faq p { margin-top: 10px; }
 
+.support-feedback { display: grid; gap: 24px; }
+.support-feedback-heading { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.support-feedback-heading p { max-width: 640px; }
+.feedback-form,
+.feedback-login-prompt { display: grid; gap: 14px; }
+.feedback-form > label { display: grid; gap: 6px; font-weight: 700; }
+.feedback-form input,
+.feedback-form select,
+.feedback-form textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--brown);
+  font: inherit;
+}
+.feedback-form select { color-scheme: light; }
+.feedback-form textarea { min-height: 130px; resize: vertical; }
+.feedback-form input:focus-visible,
+.feedback-form select:focus-visible,
+.feedback-form textarea:focus-visible { outline: 3px dashed var(--red); outline-offset: 3px; }
+.feedback-word-count { justify-self: end; color: var(--muted); font-size: 13px; font-weight: 400; }
+.feedback-word-count.is-over-limit,
+.feedback-error { color: var(--red); }
+.feedback-success { color: #28643a; }
+.feedback-submit { justify-self: start; }
+.feedback-submit:disabled,
+.feedback-login-prompt .btn:disabled { cursor: not-allowed; opacity: 0.55; }
+.feedback-login-prompt { justify-items: start; }
+.feedback-list-section { display: grid; gap: 16px; }
+.feedback-filters { justify-content: center; }
+.feedback-status { text-align: center; }
+.feedback-post-list { display: grid; gap: 14px; }
+.feedback-post { display: grid; gap: 12px; }
+.feedback-post-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.feedback-post-heading h3 { margin: 0; overflow-wrap: anywhere; }
+.feedback-category { display: inline-flex; flex: none; align-items: center; min-height: 30px; padding: 2px 9px; border: 2px solid var(--brown); border-radius: 6px; background: var(--yellow); font-family: var(--display); font-size: 11px; text-transform: uppercase; }
+.feedback-category-bug { background: var(--red); color: var(--paper); }
+.feedback-category-performance { background: var(--blue-soft); }
+.feedback-post-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
+.feedback-post-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 13px; }
+
 
 .status-bar {
   display: flex;

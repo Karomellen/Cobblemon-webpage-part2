@@ -1,5 +1,6 @@
 import Panel from '../components/Panel.jsx'
 import ProfileCards from '../components/ProfileCards.jsx'
+import SupportFeedback from '../components/SupportFeedback.jsx'
 import faq from '../data/faq.json'
 
 export default function Support() {
@@ -20,6 +21,10 @@ export default function Support() {
           <p className="kicker">Don't be shy :3</p>
         </div>
         <ProfileCards />
+      </Panel>
+
+      <Panel sprite="rowlet" className="support-feedback-panel">
+        <SupportFeedback />
       </Panel>
 
       <Panel sprite="rowlet">
