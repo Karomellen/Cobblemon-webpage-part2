@@ -1074,6 +1074,10 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 .feedback-author-name { overflow-wrap: anywhere; }
 .feedback-author-avatar { display: block; flex: 0 0 36px; width: 36px; height: 36px; border: 2px solid var(--brown); border-radius: 50%; object-fit: cover; }
 .feedback-author-avatar-fallback { display: grid; place-items: center; background: var(--yellow); color: var(--brown); font-family: var(--display); font-size: 12px; }
+.feedback-post-actions,
+.feedback-edit-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.feedback-delete-button { background: var(--red); color: var(--paper); }
+.feedback-delete-confirm { display: grid; gap: 12px; padding: 12px; border: 2px dashed var(--brown); border-radius: 8px; background: var(--inset); }
 
 
 .status-bar {

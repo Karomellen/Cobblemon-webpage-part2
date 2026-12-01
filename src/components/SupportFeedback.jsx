@@ -50,6 +50,88 @@ function FeedbackAuthor({ username, avatarUrl }) {
   )
 }
 
+function FeedbackEditForm({ post, onSave, onCancel }) {
+  const [category, setCategory] = useState(post.category)
+  const [title, setTitle] = useState(post.title)
+  const [comment, setComment] = useState(post.comment)
+  const [isSaving, setIsSaving] = useState(false)
+  const [error, setError] = useState('')
+  const wordCount = countWords(comment)
+
+  const submitEdit = async (event) => {
+    event.preventDefault()
+    const trimmedTitle = title.trim()
+    const trimmedComment = comment.trim()
+    if (!trimmedTitle || !trimmedComment) {
+      setError('Please enter both a title and a comment.')
+      return
+    }
+    if (wordCount > MAX_WORDS) {
+      setError(`Please keep your comment to ${MAX_WORDS} words or fewer.`)
+      return
+    }
+
+    setIsSaving(true)
+    setError('')
+    try {
+      await onSave(post, { category, title: trimmedTitle, comment: trimmedComment })
+    } catch (saveError) {
+      console.error('Could not update support feedback:', saveError.message)
+      setError('Your changes could not be saved. Please try again.')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  return (
+    <form className="feedback-form feedback-edit-form" onSubmit={submitEdit}>
+      <label>
+        Category
+        <select value={category} onChange={(event) => setCategory(event.target.value)}>
+          {CATEGORIES.map((item) => (
+            <option key={item.value} value={item.value}>{item.label}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Title
+        <input
+          type="text"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          maxLength={80}
+          required
+        />
+      </label>
+      <label>
+        Comment
+        <textarea
+          value={comment}
+          onChange={(event) => setComment(event.target.value)}
+          required
+          rows={5}
+        />
+        <span className={`feedback-word-count${wordCount > MAX_WORDS ? ' is-over-limit' : ''}`} aria-live="polite">
+          {wordCount} / {MAX_WORDS} words
+        </span>
+      </label>
+      {error && <p className="feedback-error" role="alert">{error}</p>}
+      <div className="feedback-edit-actions">
+        <button
+          type="submit"
+          className="btn primary"
+          disabled={isSaving || !title.trim() || !comment.trim() || wordCount > MAX_WORDS}
+        >
+          {isSaving ? 'Saving…' : 'Save changes'}
+        </button>
+        <button type="button" className="btn small" onClick={onCancel} disabled={isSaving}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  )
+}
+
 export default function SupportFeedback() {
   const {
     user,
@@ -62,6 +144,10 @@ export default function SupportFeedback() {
   const [filter, setFilter] = useState('all')
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [isLoginPromptOpen, setIsLoginPromptOpen] = useState(false)
+  const [editingPostId, setEditingPostId] = useState(null)
+  const [confirmDeletePostId, setConfirmDeletePostId] = useState(null)
+  const [deletingPostId, setDeletingPostId] = useState(null)
+  const [deleteError, setDeleteError] = useState('')
   const [category, setCategory] = useState('wishes')
   const [title, setTitle] = useState('')
   const [comment, setComment] = useState('')
@@ -76,6 +162,9 @@ export default function SupportFeedback() {
   useEffect(() => {
     setIsFormOpen(false)
     setIsLoginPromptOpen(false)
+    setEditingPostId(null)
+    setConfirmDeletePostId(null)
+    setDeleteError('')
   }, [user?.id])
 
   useEffect(() => {
@@ -91,7 +180,7 @@ export default function SupportFeedback() {
 
     supabase
       .from('support_feedback')
-      .select('id, category, title, comment, avatar_url, created_at, profile:profiles(discord_name)')
+      .select('id, user_id, category, title, comment, avatar_url, created_at, profile:profiles(discord_name)')
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (error) throw error
@@ -134,6 +223,51 @@ export default function SupportFeedback() {
 
     setIsLoginPromptOpen((isOpen) => !isOpen)
     setLoginError('')
+  }
+
+  const saveEditedFeedback = async (post, changes) => {
+    if (!user || !supabase) throw new Error('You must be logged in to edit feedback.')
+
+    const { data, error } = await supabase
+      .from('support_feedback')
+      .update(changes)
+      .eq('id', post.id)
+      .eq('user_id', user.id)
+      .select('id')
+      .maybeSingle()
+    if (error) throw error
+    if (!data) throw new Error('This feedback post is no longer available.')
+
+    setFeedback((current) => current.map((item) => (
+      item.id === post.id ? { ...item, ...changes } : item
+    )))
+    setEditingPostId(null)
+  }
+
+  const deleteFeedback = async (postId) => {
+    if (!user || !supabase || deletingPostId) return
+
+    setDeletingPostId(postId)
+    setDeleteError('')
+    try {
+      const { data, error } = await supabase
+        .from('support_feedback')
+        .delete()
+        .eq('id', postId)
+        .eq('user_id', user.id)
+        .select('id')
+        .maybeSingle()
+      if (error) throw error
+      if (!data) throw new Error('This feedback post is no longer available.')
+
+      setFeedback((current) => current.filter((post) => post.id !== postId))
+      setConfirmDeletePostId(null)
+    } catch (error) {
+      console.error('Could not delete support feedback:', error.message)
+      setDeleteError('This post could not be deleted. Please try again.')
+    } finally {
+      setDeletingPostId(null)
+    }
   }
 
   const submitFeedback = async (event) => {
@@ -313,20 +447,85 @@ export default function SupportFeedback() {
           <div className="feedback-post-list">
             {filteredFeedback.map((post) => {
               const categoryLabel = CATEGORIES.find((item) => item.value === post.category)?.label ?? post.category
+              const isOwner = user?.id === post.user_id
               return (
                 <article key={post.id} className="card feedback-post">
-                  <div className="feedback-post-heading">
-                    <span className={`feedback-category feedback-category-${post.category}`}>{categoryLabel}</span>
-                    <h3>{post.title}</h3>
-                  </div>
-                  <p className="feedback-post-comment">{post.comment}</p>
-                  <p className="feedback-post-meta">
-                    <FeedbackAuthor
-                      username={post.profile?.discord_name || 'Discord user'}
-                      avatarUrl={post.avatar_url}
+                  {editingPostId === post.id ? (
+                    <FeedbackEditForm
+                      post={post}
+                      onSave={saveEditedFeedback}
+                      onCancel={() => setEditingPostId(null)}
                     />
-                    <time dateTime={post.created_at}>{formatDate(post.created_at)}</time>
-                  </p>
+                  ) : (
+                    <>
+                      <div className="feedback-post-heading">
+                        <span className={`feedback-category feedback-category-${post.category}`}>{categoryLabel}</span>
+                        <h3>{post.title}</h3>
+                      </div>
+                      <p className="feedback-post-comment">{post.comment}</p>
+                      <p className="feedback-post-meta">
+                        <FeedbackAuthor
+                          username={post.profile?.discord_name || 'Discord user'}
+                          avatarUrl={post.avatar_url}
+                        />
+                        <time dateTime={post.created_at}>{formatDate(post.created_at)}</time>
+                      </p>
+                      {isOwner && (
+                        <div className="feedback-post-actions">
+                          <button
+                            type="button"
+                            className="btn small"
+                            onClick={() => {
+                              setConfirmDeletePostId(null)
+                              setEditingPostId(post.id)
+                            }}
+                            disabled={deletingPostId !== null}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="btn small feedback-delete-button"
+                            onClick={() => {
+                              setEditingPostId(null)
+                              setConfirmDeletePostId(post.id)
+                              setDeleteError('')
+                            }}
+                            disabled={deletingPostId !== null}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      )}
+                      {isOwner && confirmDeletePostId === post.id && (
+                        <div className="feedback-delete-confirm" role="group" aria-label={`Confirm deletion of ${post.title}`}>
+                          <p>Delete this post? This can’t be undone.</p>
+                          {deleteError && <p className="feedback-error" role="alert">{deleteError}</p>}
+                          <div className="feedback-edit-actions">
+                            <button
+                              type="button"
+                              className="btn small"
+                              onClick={() => {
+                                setConfirmDeletePostId(null)
+                                setDeleteError('')
+                              }}
+                              disabled={deletingPostId !== null}
+                            >
+                              Keep post
+                            </button>
+                            <button
+                              type="button"
+                              className="btn small feedback-delete-button"
+                              onClick={() => deleteFeedback(post.id)}
+                              disabled={deletingPostId !== null}
+                            >
+                              {deletingPostId === post.id ? 'Deleting…' : 'Delete post'}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </article>
               )
             })}
