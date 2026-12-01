@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useDiscordAuth } from './DiscordAuthContext.jsx'
 import { supabase, supabaseConfigError } from '../lib/supabase.js'
 
@@ -25,6 +26,30 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? 'Date unavailable' : DATE_FORMATTER.format(date)
 }
 
+function FeedbackAuthor({ username, avatarUrl }) {
+  const [hasAvatarError, setHasAvatarError] = useState(false)
+  const initial = Array.from(username.trim())[0]?.toUpperCase() ?? 'D'
+
+  return (
+    <span className="feedback-author">
+      {avatarUrl && !hasAvatarError ? (
+        <img
+          className="feedback-author-avatar"
+          src={avatarUrl}
+          alt=""
+          loading="lazy"
+          onError={() => setHasAvatarError(true)}
+        />
+      ) : (
+        <span className="feedback-author-avatar feedback-author-avatar-fallback" aria-hidden="true">
+          {initial}
+        </span>
+      )}
+      <span className="feedback-author-name">{username}</span>
+    </span>
+  )
+}
+
 export default function SupportFeedback() {
   const {
     user,
@@ -35,6 +60,8 @@ export default function SupportFeedback() {
   const [loadState, setLoadState] = useState('loading')
   const [loadError, setLoadError] = useState('')
   const [filter, setFilter] = useState('all')
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [isLoginPromptOpen, setIsLoginPromptOpen] = useState(false)
   const [category, setCategory] = useState('wishes')
   const [title, setTitle] = useState('')
   const [comment, setComment] = useState('')
@@ -45,6 +72,11 @@ export default function SupportFeedback() {
   const [loginError, setLoginError] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
   const wordCount = countWords(comment)
+
+  useEffect(() => {
+    setIsFormOpen(false)
+    setIsLoginPromptOpen(false)
+  }, [user?.id])
 
   useEffect(() => {
     let active = true
@@ -59,7 +91,7 @@ export default function SupportFeedback() {
 
     supabase
       .from('support_feedback')
-      .select('id, category, title, comment, created_at, profile:profiles(discord_name)')
+      .select('id, category, title, comment, avatar_url, created_at, profile:profiles(discord_name)')
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (error) throw error
@@ -89,6 +121,19 @@ export default function SupportFeedback() {
       setLoginError(error.message)
       setIsLoginPending(false)
     }
+  }
+
+  const toggleFeedbackForm = () => {
+    if (user) {
+      setIsLoginPromptOpen(false)
+      setIsFormOpen((isOpen) => !isOpen)
+      setFormError('')
+      setSubmitMessage('')
+      return
+    }
+
+    setIsLoginPromptOpen((isOpen) => !isOpen)
+    setLoginError('')
   }
 
   const submitFeedback = async (event) => {
@@ -125,6 +170,7 @@ export default function SupportFeedback() {
       setCategory('wishes')
       setFilter('all')
       setSubmitMessage('Thanks! Your feedback has been posted.')
+      setIsFormOpen(false)
       setRefreshKey((current) => current + 1)
     } catch (error) {
       console.error('Could not post support feedback:', error.message)
@@ -145,72 +191,101 @@ export default function SupportFeedback() {
         <p>Share a wish, report a bug, or tell us how the event is running for you.</p>
       </div>
 
-      {isAuthLoading ? (
-        <p className="card feedback-status" role="status">Checking your sign-in…</p>
-      ) : user ? (
-        <form className="card feedback-form" onSubmit={submitFeedback}>
-          <label>
-            Category
-            <select value={category} onChange={(event) => setCategory(event.target.value)}>
-              {CATEGORIES.map((item) => (
-                <option key={item.value} value={item.value}>{item.label}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Title
-            <input
-              type="text"
-              value={title}
-              onChange={(event) => {
-                setTitle(event.target.value)
-                setFormError('')
-                setSubmitMessage('')
-              }}
-              maxLength={80}
-              required
-            />
-          </label>
-          <label>
-            Comment
-            <textarea
-              value={comment}
-              onChange={(event) => {
-                setComment(event.target.value)
-                setFormError('')
-                setSubmitMessage('')
-              }}
-              required
-              rows={5}
-            />
-            <span className={`feedback-word-count${wordCount > MAX_WORDS ? ' is-over-limit' : ''}`} aria-live="polite">
-              {wordCount} / {MAX_WORDS} words
-            </span>
-          </label>
-          {formError && <p className="feedback-error" role="alert">{formError}</p>}
-          {submitMessage && <p className="feedback-success" role="status">{submitMessage}</p>}
-          <button
-            type="submit"
-            className="btn primary feedback-submit"
-            disabled={isSubmitting || !title.trim() || !comment.trim() || wordCount > MAX_WORDS}
+      <button
+        type="button"
+        className="btn primary feedback-toggle"
+        onClick={toggleFeedbackForm}
+        disabled={isAuthLoading}
+        aria-expanded={user ? isFormOpen : isLoginPromptOpen}
+      >
+        {user && isFormOpen ? 'Cancel' : 'Write feedback'}
+      </button>
+
+      <AnimatePresence initial={false}>
+        {user && isFormOpen && (
+          <motion.form
+            key="feedback-form"
+            className="card feedback-form"
+            onSubmit={submitFeedback}
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
           >
-            {isSubmitting ? 'Posting…' : 'Post feedback'}
-          </button>
-        </form>
-      ) : (
-        <div className="card feedback-login-prompt">
-          <p>Log in with Discord to share feedback with the community.</p>
-          <button
-            type="button"
-            className="btn primary"
-            onClick={handleLogin}
-            disabled={isLoginPending}
+            <label>
+              Category
+              <select value={category} onChange={(event) => setCategory(event.target.value)}>
+                {CATEGORIES.map((item) => (
+                  <option key={item.value} value={item.value}>{item.label}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Title
+              <input
+                type="text"
+                value={title}
+                onChange={(event) => {
+                  setTitle(event.target.value)
+                  setFormError('')
+                  setSubmitMessage('')
+                }}
+                maxLength={80}
+                required
+              />
+            </label>
+            <label>
+              Comment
+              <textarea
+                value={comment}
+                onChange={(event) => {
+                  setComment(event.target.value)
+                  setFormError('')
+                  setSubmitMessage('')
+                }}
+                required
+                rows={5}
+              />
+              <span className={`feedback-word-count${wordCount > MAX_WORDS ? ' is-over-limit' : ''}`} aria-live="polite">
+                {wordCount} / {MAX_WORDS} words
+              </span>
+            </label>
+            {formError && <p className="feedback-error" role="alert">{formError}</p>}
+            {submitMessage && <p className="feedback-success" role="status">{submitMessage}</p>}
+            <button
+              type="submit"
+              className="btn primary feedback-submit"
+              disabled={isSubmitting || !title.trim() || !comment.trim() || wordCount > MAX_WORDS}
+            >
+              {isSubmitting ? 'Posting…' : 'Post feedback'}
+            </button>
+          </motion.form>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        {!user && isLoginPromptOpen && (
+          <motion.div
+            key="feedback-login-prompt"
+            className="card feedback-login-prompt"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
           >
-            {isLoginPending ? 'Opening Discord…' : 'Log in to post feedback'}
-          </button>
-          {loginError && <p className="feedback-error" role="alert">{loginError}</p>}
-        </div>
-      )}
+            <p>Log in with Discord to share feedback with the community.</p>
+            <button
+              type="button"
+              className="btn primary"
+              onClick={handleLogin}
+              disabled={isLoginPending}
+            >
+              {isLoginPending ? 'Opening Discord…' : 'Log in to post feedback'}
+            </button>
+            {loginError && <p className="feedback-error" role="alert">{loginError}</p>}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <section className="feedback-list-section" aria-label="Community feedback">
         <div className="chips feedback-filters" role="group" aria-label="Filter feedback by category">
@@ -246,7 +321,10 @@ export default function SupportFeedback() {
                   </div>
                   <p className="feedback-post-comment">{post.comment}</p>
                   <p className="feedback-post-meta">
-                    <span>{post.profile?.discord_name || 'Discord user'}</span>
+                    <FeedbackAuthor
+                      username={post.profile?.discord_name || 'Discord user'}
+                      avatarUrl={post.avatar_url}
+                    />
                     <time dateTime={post.created_at}>{formatDate(post.created_at)}</time>
                   </p>
                 </article>
