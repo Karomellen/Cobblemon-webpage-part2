@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import ImageCarousel from '../components/ImageCarousel.jsx'
 import Panel from '../components/Panel.jsx'
 
-const SERVER_IP = 'play.example.com'
+const SERVER_IP = 'woody-skyline.tun.ply.gg'
 const STEP_FIVE_PASSWORD = 'EPLEMOST'
 
 const STEPS = [
