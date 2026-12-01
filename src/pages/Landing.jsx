@@ -9,6 +9,32 @@ import { CHRISTMAS_CALENDAR } from '../data/christmasCalendar.js'
 
 const API = import.meta.env.VITE_API_BASE ?? ''
 const ORDINAL_SUFFIXES = ['th', 'st', 'nd', 'rd']
+const SERVER_OPENING_AT = Date.parse('2026-12-01T21:00:00+01:00')
+
+function getSecondsUntilOpening() {
+  return Math.max(0, Math.floor((SERVER_OPENING_AT - Date.now()) / 1000))
+}
+
+function ServerCountdown() {
+  const [secondsRemaining, setSecondsRemaining] = useState(getSecondsUntilOpening)
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setSecondsRemaining(getSecondsUntilOpening())
+    }, 1000)
+    return () => window.clearInterval(interval)
+  }, [])
+
+  const hours = Math.floor(secondsRemaining / 3600)
+  const minutes = Math.floor((secondsRemaining % 3600) / 60)
+  const seconds = secondsRemaining % 60
+
+  return (
+    <p className="server-countdown" role="timer" aria-label="Server opening countdown">
+      Server opening in: {hours} hour, {minutes} min, {seconds} sec
+    </p>
+  )
+}
 
 function getOrdinal(day) {
   const suffix = day % 100 >= 11 && day % 100 <= 13
@@ -248,6 +274,7 @@ export default function Landing() {
   return (
     <>
       <Panel sprite="mudkip" count={3} className="hero">
+        <ServerCountdown />
         <div className="hero-screen">
           <h1 className="mega">
             <span>A VERY</span>

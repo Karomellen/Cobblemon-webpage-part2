@@ -291,6 +291,20 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 .card p + p { margin-top: 10px; }
 .card-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 
+.server-countdown {
+  align-self: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 12px;
+  border: var(--line);
+  border-radius: 8px;
+  background: var(--yellow);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--display);
+  font-size: clamp(10px, 1.6vw, 15px);
+  line-height: 1.5;
+  text-align: center;
+}
 
 .hero-screen {
   position: relative;
