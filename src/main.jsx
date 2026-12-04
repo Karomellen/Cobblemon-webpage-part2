@@ -3,14 +3,17 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import { DiscordAuthProvider } from './components/DiscordAuthContext.jsx'
+import { ReactionPickerProvider } from './components/ReactionPicker.jsx'
 import './styles.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <DiscordAuthProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <ReactionPickerProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </ReactionPickerProvider>
     </DiscordAuthProvider>
   </StrictMode>,
 )

@@ -57,7 +57,7 @@ Set it up in this order:
    - `http://localhost:5173/**`
    - `https://<your-netlify-site>.netlify.app/**`
    Add your custom domain too if the site uses one. OAuth returns the user to the page where they started login.
-5. **Create the interaction tables and policies.** In Supabase **SQL Editor**, run [`supabase/migrations/20261129_archive_interactions.sql`](./supabase/migrations/20261129_archive_interactions.sql) after the existing [`supabase/schema.sql`](./supabase/schema.sql), then run [`supabase/migrations/20261201_calendar_reactions.sql`](./supabase/migrations/20261201_calendar_reactions.sql). These migrations create the public read policies, own-user write policies, automatic first-login Discord profiles, and an admin-ID table, plus reactions for each calendar day.
+5. **Create the interaction tables and policies.** In Supabase **SQL Editor**, run [`supabase/migrations/20261129_archive_interactions.sql`](./supabase/migrations/20261129_archive_interactions.sql) after the existing [`supabase/schema.sql`](./supabase/schema.sql), then run [`supabase/migrations/20261201_calendar_reactions.sql`](./supabase/migrations/20261201_calendar_reactions.sql) and [`supabase/migrations/20261204_custom_reactions.sql`](./supabase/migrations/20261204_custom_reactions.sql). The last migration is also required for existing installations before deploying the custom reaction picker; it preserves existing reactions.
 6. **Add moderators by Discord user ID.** In Discord, enable Developer Mode, right-click each moderator, and choose **Copy User ID**. Run this in the SQL Editor for each ID:
    ```sql
    insert into public.archive_admins (discord_user_id)
@@ -73,6 +73,8 @@ Set it up in this order:
 The existing server-side `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` remain in use for the Discord bot and announcement functions. This does not change the current password-based announcement admin login. To migrate that separately, add each moderator's Discord user ID to `archive_admins`, then update the announcement UI and Netlify functions to accept and verify Supabase Auth sessions and check `is_archive_admin()` before removing the old password/session functions and their environment variables. Until that separate change is made, the new admin-ID list only controls Archive comment moderation.
 
 Run `npm test` for admin authentication, announcement validation, and archive tests.
+
+The shared reaction picker uses the ordered `EMOTES` array in [`src/lib/reaction-emotes.js`](./src/lib/reaction-emotes.js). Keep emote IDs stable when replacing images; older reactions remain visible even if an emote is removed from the picker.
 ## Credits
  
 PokÃ©mon sprites: Nintendo, Creatures Inc., GAME FREAK inc., The PokÃ©mon Company.

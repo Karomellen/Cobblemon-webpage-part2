@@ -2,6 +2,7 @@ import { useId } from 'react'
 
 export default function ReactionButton({
   emoji,
+  src,
   label,
   count,
   people,
@@ -21,10 +22,11 @@ export default function ReactionButton({
         aria-label={`${label}, ${count}${isActive ? ', selected' : ''}`}
         aria-pressed={isActive}
         aria-describedby={tooltipId}
+        title={names.join(', ')}
         disabled={disabled || isPending}
         onClick={onClick}
       >
-        <span aria-hidden="true">{emoji}</span>
+        {src ? <img className="reaction-chip-emote" src={src} alt="" /> : <span aria-hidden="true">{emoji}</span>}
         <span>{count}</span>
       </button>
       <span className="reaction-tooltip" id={tooltipId} role="tooltip">

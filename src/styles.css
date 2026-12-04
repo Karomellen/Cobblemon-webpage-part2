@@ -1321,7 +1321,29 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 
   .archive-grid-message { grid-column: 1 / -1; }
   .archive-interaction-error { color: var(--red); font-size: 13px; }
-  .archive-reactions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 12px 0; }
+  .reaction-picker { width: 100%; min-width: 0; }
+  .archive-reactions { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; margin: 12px 0; }
+  .reaction-chip-list { display: flex; flex: 0 1 auto; gap: 6px; min-width: 0; overflow-x: auto; padding: 2px 3px 4px; scrollbar-width: none; }
+  .reaction-chip-list::-webkit-scrollbar { display: none; }
+  .reaction-chip-list .reaction-button-wrap { flex: 0 0 auto; }
+  .reaction-chip-emote { width: 22px; height: 22px; object-fit: contain; }
+  .reaction-add-icon { display: block; width: 30px; height: 22px; background: url('/sprites/add-reaction.svg') center / contain no-repeat; image-rendering: pixelated; }
+  .reaction-picker-panel {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+    width: min(100%, 300px);
+    padding: 4px;
+    border: 2px solid var(--brown);
+    border-radius: 8px;
+    background: var(--cream);
+    box-shadow: var(--shadow-sm);
+  }
+  .reaction-picker-emote { display: grid; place-items: center; min-width: 0; min-height: 34px; padding: 2px; border: 0; border-radius: 5px; background: transparent; cursor: pointer; }
+  .reaction-picker-emote img { width: 28px; height: 28px; object-fit: contain; }
+  .reaction-picker-emote:hover, .reaction-picker-emote.is-active { background: var(--yellow); }
+  .reaction-picker-emote:focus-visible { outline: 3px dashed var(--red); outline-offset: -3px; }
+  .reaction-picker-emote:disabled { opacity: 0.6; cursor: wait; }
   .reaction-button-wrap { position: relative; display: inline-flex; }
   .reaction-button-wrap:hover,
   .reaction-button-wrap:focus-within { z-index: 20; }
@@ -1382,7 +1404,7 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   .archive-reaction-button:focus-visible,
   .archive-comment-count:focus-visible,
   .archive-comment-delete:focus-visible { outline: 3px dashed var(--red); outline-offset: 3px; }
-  .archive-comment-count { align-self: flex-start; }
+  .archive-comment-count { align-self: center; margin-left: auto; }
   .archive-login-prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border: 2px dashed var(--brown); border-radius: 8px; background: var(--yellow-light); font-size: 13px; text-align: left; }
   .archive-login-prompt p { flex-basis: 100%; color: var(--red); }
   .archive-photo-discussion { display: flex; flex-direction: column; gap: 0; width: min(100%, 640px); flex: 0 0 auto; text-align: left; }
@@ -2369,9 +2391,11 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   .calendar-sprite, .calendar-sprite-png { width: 104px; height: 104px; transform: none; }
   .calendar-sprite-duo { width: 162px; height: 122px; transform: translateX(-6px); }
   .calendar-message { font-size: 0.95rem; line-height: 1.6; }
-  .calendar-reaction-section .archive-reactions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-  .calendar-reaction-section .reaction-button-wrap, .calendar-reaction-section .archive-reaction-button { width: 100%; min-width: 0; }
-  .calendar-reaction-section .archive-reaction-button { min-height: 44px; padding: 4px 2px; gap: 2px; }
+  .reaction-picker-panel { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; width: 100%; padding: 2px; }
+  .reaction-picker-emote { min-height: 44px; }
+  .calendar-reaction-section .reaction-picker-panel { width: calc(100% + 20px); margin-left: -10px; }
+  .archive-card-interactions .reaction-picker-panel { width: calc(100% + 24px); margin-left: -12px; }
+  .calendar-reaction-section .archive-reaction-button { min-height: 44px; }
   .reaction-tooltip { max-width: min(200px, 70vw); }
 
   .explore-panel .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -2419,8 +2443,7 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   .archive-refresh-button { width: 48px; height: 48px; margin: 0; }
   .grid-archive { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .archive-card-interactions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .archive-card-interactions .archive-reactions { display: grid; flex: 1 1 0; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; gap: 4px; }
-  .archive-card-interactions .reaction-button-wrap, .archive-card-interactions .archive-reaction-button { width: 100%; min-width: 0; }
+  .archive-card-interactions .archive-reactions { margin: 0; gap: 4px; }
   .archive-card-interactions .archive-reaction-button, .archive-comment-count { min-height: 44px; padding: 4px 5px; gap: 3px; }
   .archive-card-interactions .archive-login-prompt { order: 2; width: 100%; }
   .archive-comment-count { align-self: center; }

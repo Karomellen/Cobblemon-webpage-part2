@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDiscordAuth } from './DiscordAuthContext.jsx'
-import ReactionButton from './ReactionButton.jsx'
+import ReactionPicker from './ReactionPicker.jsx'
 import { addDiscordNamesToReactions, getDiscordDisplayName } from '../lib/reaction-profiles.js'
 import { supabase, supabaseConfigError } from '../lib/supabase.js'
-
-const REACTION_TYPES = [
-  { type: 'sparkles', emoji: '✨', label: 'Sparkles' },
-  { type: 'heart', emoji: '❤️', label: 'Heart' },
-  { type: 'hundred', emoji: '💯', label: '100' },
-  { type: 'pleading', emoji: '🥹', label: 'Pleading face' },
-]
 
 export default function CalendarReactions({ day, isVisible }) {
   const { user, signInWithDiscord } = useDiscordAuth()
@@ -147,31 +140,17 @@ export default function CalendarReactions({ day, isVisible }) {
 
   return (
     <div className="calendar-reaction-section">
-      <div className="archive-reactions" role="group" aria-label={`Reactions for December ${day}`}>
-        {REACTION_TYPES.map(({ type, emoji, label }) => {
-          const count = reactions.filter((reaction) => reaction.day === day && reaction.type === type).length
-          const isActive = Boolean(user && reactions.some((reaction) => (
-            reaction.day === day && reaction.type === type && reaction.user_id === user.id
-          )))
-          const isPending = pendingReactions.has(`${day}:${type}`)
-
-          return (
-            <ReactionButton
-              key={type}
-              emoji={emoji}
-              label={label}
-              count={count}
-              people={reactions
-                .filter((reaction) => reaction.day === day && reaction.type === type)
-                .map((reaction) => reaction.discord_name)}
-              isActive={isActive}
-              isPending={isPending}
-              disabled={!supabase || (Boolean(user) && !isReady)}
-              onClick={() => (user ? toggleReaction(type) : requestLogin())}
-            />
-          )
-        })}
-      </div>
+      <ReactionPicker
+        key={day}
+        label={`Reactions for December ${day}`}
+        reactions={reactions.filter((reaction) => reaction.day === day)}
+        user={user}
+        onToggle={toggleReaction}
+        onLoginRequired={requestLogin}
+        pendingReactions={pendingReactions}
+        keyPrefix={day}
+        disabled={Boolean(user) && (!supabase || !isReady)}
+      />
       {loginPromptDay === day && !user && (
         <div className="archive-login-prompt" role="status">
           <span>Log in with Discord to react!</span>

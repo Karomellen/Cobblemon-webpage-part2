@@ -428,6 +428,16 @@ export default function Archive() {
                     onLoginRequired={setLoginPromptPhotoId}
                     pendingReactions={pendingReactions}
                     isReady={areInteractionsReady}
+                    after={(
+                      <button
+                        type="button"
+                        className="archive-comment-count"
+                        onClick={(event) => openImage(event, index)}
+                        aria-label={`View ${commentCounts[i.id] ?? 0} comments on ${i.username}'s photo`}
+                      >
+                        <span aria-hidden="true">💬</span> {commentCounts[i.id] ?? 0}
+                      </button>
+                    )}
                   />
                   {loginPromptPhotoId === i.id && !user && (
                     <div className="archive-login-prompt" role="status">
@@ -443,14 +453,6 @@ export default function Archive() {
                       {loginError && <p role="alert">{loginError}</p>}
                     </div>
                   )}
-                  <button
-                    type="button"
-                    className="archive-comment-count"
-                    onClick={(event) => openImage(event, index)}
-                    aria-label={`View ${commentCounts[i.id] ?? 0} comments on ${i.username}'s photo`}
-                  >
-                    <span aria-hidden="true">💬</span> {commentCounts[i.id] ?? 0}
-                  </button>
                 </div>
               </article>
             ))}

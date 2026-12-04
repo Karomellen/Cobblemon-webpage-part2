@@ -1,14 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useDiscordAuth } from './DiscordAuthContext.jsx'
-import ReactionButton from './ReactionButton.jsx'
+import ReactionPicker from './ReactionPicker.jsx'
 import { supabase, supabaseConfigError } from '../lib/supabase.js'
 import { getDiscordDisplayName } from '../lib/reaction-profiles.js'
 
-const REACTION_TYPES = [
-  { type: 'heart', emoji: '❤️', label: 'Heart' },
-  { type: 'laugh', emoji: '😂', label: 'Laugh' },
-  { type: 'sad', emoji: '😢', label: 'Sad' },
-]
 const COMMENT_MAX_LENGTH = 300
 
 function getCharacterCount(value) {
@@ -27,33 +22,20 @@ export function ArchiveReactionBar({
   onLoginRequired,
   pendingReactions,
   isReady = true,
+  after,
 }) {
   return (
-    <div className="archive-reactions" role="group" aria-label="Photo reactions">
-      {REACTION_TYPES.map(({ type, emoji, label }) => {
-        const matchingReactions = reactions.filter((reaction) => (
-          reaction.photo_id === photoId && reaction.type === type
-        ))
-        const isActive = Boolean(user && matchingReactions.some((reaction) => (
-          reaction.user_id === user.id
-        )))
-        const isPending = pendingReactions.has(`${photoId}:${type}`)
-
-        return (
-          <ReactionButton
-            key={type}
-            emoji={emoji}
-            label={label}
-            count={matchingReactions.length}
-            people={matchingReactions.map((reaction) => reaction.discord_name)}
-            isActive={isActive}
-            isPending={isPending}
-            disabled={Boolean(user) && !isReady}
-            onClick={() => (user ? onToggle(photoId, type) : onLoginRequired(photoId))}
-          />
-        )
-      })}
-    </div>
+    <ReactionPicker
+      label="Photo reactions"
+      reactions={reactions.filter((reaction) => reaction.photo_id === photoId)}
+      user={user}
+      onToggle={(type) => onToggle(photoId, type)}
+      onLoginRequired={() => onLoginRequired(photoId)}
+      pendingReactions={pendingReactions}
+      keyPrefix={photoId}
+      disabled={Boolean(user) && !isReady}
+      after={after}
+    />
   )
 }
 
