@@ -118,14 +118,19 @@ function registerCalendarAvatarRoute(app, bot) {
 }
 
 export async function resolveCalendarAvatars(bot) {
-  const entries = await Promise.all(CHRISTMAS_CALENDAR.map(async ({ day, person, discordId }) => {
-    try {
-      const user = await bot.users.fetch(discordId)
-      return [day, user.displayAvatarURL({ size: 128 })]
-    } catch (error) {
-      console.error(`Could not fetch calendar avatar for ${person} (${discordId}):`, error.message)
-      return null
-    }
+  const entries = await Promise.all(CHRISTMAS_CALENDAR.map(async ({ day, person, discordId, additionalHonorees = [] }) => {
+    const honorees = [{ name: person, discordId }, ...additionalHonorees]
+    const urls = await Promise.all(honorees.map(async (honoree) => {
+      try {
+        const user = await bot.users.fetch(honoree.discordId)
+        return user.displayAvatarURL({ size: 128 })
+      } catch (error) {
+        console.error(`Could not fetch calendar avatar for ${honoree.name} (${honoree.discordId}):`, error.message)
+        return null
+      }
+    }))
+    if (!urls.some(Boolean)) return null
+    return [day, honorees.length === 1 ? urls[0] : urls]
   }))
   const avatars = Object.fromEntries(entries.filter(Boolean))
   if (!Object.keys(avatars).length) throw new Error('No calendar avatars could be fetched')

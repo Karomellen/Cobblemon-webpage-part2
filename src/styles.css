@@ -404,6 +404,7 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   border-radius: 50%;
   object-fit: cover;
 }
+.calendar-avatars { display: flex; flex-direction: column; gap: 4px; }
 .archive-uploader {
   display: flex;
   align-items: center;
@@ -562,6 +563,7 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   text-align: right;
   white-space: nowrap;
 }
+.calendar-pokemon-name.is-duo { max-width: 50%; white-space: normal; }
 .calendar-pokemon a {
   display: grid;
   place-items: center;
@@ -571,6 +573,17 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   display: grid;
   place-items: center;
 }
+.calendar-art-credit {
+  visibility: hidden;
+  padding: 5px 8px;
+  border: 2px solid var(--brown);
+  border-radius: 6px;
+  background: var(--cream);
+  box-shadow: var(--shadow-sm);
+  font: 700 11px/1.3 var(--body);
+}
+.calendar-pokemon:hover .calendar-art-credit,
+.calendar-pokemon:focus-within .calendar-art-credit { visibility: visible; }
 .calendar-pokemon-art.has-sparkles::before,
 .calendar-pokemon-art.has-sparkles::after {
   position: absolute;
@@ -607,6 +620,12 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
 }
 .calendar-sprite-crop-right { object-fit: cover; object-position: 85% center; }
 .calendar-sprite-png { transform: translateY(-14px) scale(1.6); }
+.calendar-sprite-duo { width: 144px; height: 128px; image-rendering: auto; transform: translateX(-6px); }
+.calendar-pokemon-art.is-floating { animation: calendar-duo-float 2.4s ease-in-out infinite; }
+@keyframes calendar-duo-float { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .calendar-pokemon-art.is-floating { animation: none; }
+}
 .round-btn:disabled {
   cursor: not-allowed;
   opacity: 0.45;
@@ -1187,6 +1206,7 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   .calendar-gift { min-height: 156px; font-size: 10px; }
   .calendar-sprite { width: 96px; height: 96px; transform: scale(1.5); }
   .calendar-sprite-png { transform: translateY(-10px) scale(1.4); }
+  .calendar-sprite-duo { width: 144px; height: 128px; transform: translateX(-6px); }
   .calendar-pokemon { font-size: 9px; }
   .steps button { font-size: 10px; }
   .steps button.active { font-size: 12px; }
@@ -2344,7 +2364,10 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   .recap-body .round-btn:first-child { justify-self: end; }
   .calendar-content { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .calendar-pokemon { grid-row: 1; width: 100%; height: 112px; padding: 0; justify-content: center; }
+  .calendar-pokemon.has-art-credit { height: 122px; }
+  .calendar-pokemon .calendar-art-credit { display: none; }
   .calendar-sprite, .calendar-sprite-png { width: 104px; height: 104px; transform: none; }
+  .calendar-sprite-duo { width: 162px; height: 122px; transform: translateX(-6px); }
   .calendar-message { font-size: 0.95rem; line-height: 1.6; }
   .calendar-reaction-section .archive-reactions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
   .calendar-reaction-section .reaction-button-wrap, .calendar-reaction-section .archive-reaction-button { width: 100%; min-width: 0; }

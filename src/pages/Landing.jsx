@@ -150,7 +150,9 @@ function Recap() {
     return () => window.clearTimeout(timeout)
   }, [today])
   const availableSlides = slides.length
-  const discordAvatar = slides[step].discordAvatar || discordAvatars[selectedDay]
+  const honorees = [{ name: slides[step].person }, ...(slides[step].additionalHonorees || [])]
+  const avatarData = slides[step].discordAvatar || discordAvatars[selectedDay]
+  const avatars = Array.isArray(avatarData) ? avatarData : [avatarData]
   const canOpen = preview || isCalendarDayAvailable(selectedDay, today)
   const isOpened = canOpen && opened.days.has(selectedDay)
   const isOpening = opening?.day === selectedDay
@@ -251,7 +253,8 @@ function Recap() {
     <img
       src={slides[step].sprite}
       alt={slides[step].pokemon}
-      className={`calendar-sprite${isPngSprite ? ' calendar-sprite-png' : ''}${slides[step].spriteCrop === 'right' ? ' calendar-sprite-crop-right' : ''}`}
+      aria-describedby={slides[step].artCredit ? `calendar-art-credit-${selectedDay}` : undefined}
+      className={`calendar-sprite${isPngSprite ? ' calendar-sprite-png' : ''}${slides[step].spriteCrop === 'right' ? ' calendar-sprite-crop-right' : ''}${slides[step].floatingSprite ? ' calendar-sprite-duo' : ''}`}
       width="112"
       height="112"
     />
@@ -290,37 +293,50 @@ function Recap() {
         <motion.div key={step} className="quote" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} {...swipeHandlers}>
           <div ref={dateRef} tabIndex={-1} className={`calendar-date${showReveal ? '' : ' is-closed'}`}>
             <strong>{getOrdinal(selectedDay)}</strong>
-            <span className="calendar-pokemon-name">{showReveal ? slides[step].pokemon : 'Mystery gift'}</span>
+            <span className={`calendar-pokemon-name${slides[step].floatingSprite && showReveal ? ' is-duo' : ''}`}>{showReveal ? slides[step].pokemon : 'Mystery gift'}</span>
           </div>
           <div className={`calendar-gift-stage${isOpening ? ' is-opening' : ''}${isOpening && opening.revealing ? ' is-revealing' : ''}`}>
             {showReveal && (
               <>
                 <div className="calendar-content">
                   <div className="calendar-message">
-                    {discordAvatar ? (
-                      <img
-                        className="calendar-avatar"
-                        src={discordAvatar}
-                        alt={`${slides[step].person}'s Discord profile`}
-                      />
-                    ) : (
-                      <span
-                        className="calendar-avatar calendar-avatar-placeholder"
-                        role="img"
-                        aria-label={`Discord profile picture placeholder for ${slides[step].person}`}
-                      />
-                    )}
+                    <span className="calendar-avatars">
+                      {honorees.map(({ name }, index) => avatars[index] ? (
+                        <img
+                          key={name}
+                          className="calendar-avatar"
+                          src={avatars[index]}
+                          alt={`${name}'s Discord profile`}
+                        />
+                      ) : (
+                        <span
+                          key={name}
+                          className="calendar-avatar calendar-avatar-placeholder"
+                          role="img"
+                          aria-label={`Discord profile picture placeholder for ${name}`}
+                        />
+                      ))}
+                    </span>
                     <span className="calendar-honoree-text">
-                      <span>In honor of <strong>{slides[step].person}</strong>.</span>
+                      <span>In honor of <strong>{honorees.map(({ name }) => name).join(' and ')}</strong>.</span>
                       <span>{slides[step].text}</span>
                     </span>
                   </div>
-                  <div className="calendar-pokemon">
-                    <span className={`calendar-pokemon-art${hasPokemonSparkles ? ' has-sparkles' : ''}`}>
+                  <div className={`calendar-pokemon${slides[step].artCredit ? ' has-art-credit' : ''}`}>
+                    <span className={`calendar-pokemon-art${hasPokemonSparkles ? ' has-sparkles' : ''}${slides[step].floatingSprite ? ' is-floating' : ''}`}>
                       {slides[step].pokemonUrl
                         ? <a href={slides[step].pokemonUrl} target="_blank" rel="noopener noreferrer">{pokemonSprite}</a>
                         : pokemonSprite}
                     </span>
+                    {slides[step].artCredit && (
+                      <a
+                        id={`calendar-art-credit-${selectedDay}`}
+                        className="calendar-art-credit"
+                        href={slides[step].artCredit.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >art by {slides[step].artCredit.name}</a>
+                    )}
                   </div>
                 </div>
                 <CalendarReactions day={selectedDay} isVisible />
