@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import ReactionButton, { reactionTooltipHandlers } from './ReactionButton.jsx'
-import { EMOTES, calendarReactionEmotes, usedReactionEmotes } from '../lib/reaction-emotes.js'
+import { EMOTES, calendarReactionEmotes, mostUsedReactionEmotes, usedReactionEmotes } from '../lib/reaction-emotes.js'
 
 const PickerContext = createContext(null)
 
@@ -11,7 +11,8 @@ export function ReactionPickerProvider({ children }) {
 }
 
 export default function ReactionPicker({
-  label, reactions, user, onToggle, onLoginRequired, pendingReactions, keyPrefix, disabled, after, calendar = false,
+  label, reactions, user, onToggle, onLoginRequired, pendingReactions, keyPrefix, disabled, after,
+  calendar = false, archiveGrid = false, onMore,
 }) {
   const { openPicker, setOpenPicker } = useContext(PickerContext)
   const id = useId()
@@ -21,13 +22,43 @@ export default function ReactionPicker({
   const buttonRef = useRef(null)
   const panelRef = useRef(null)
   const [expanded, setExpanded] = useState(false)
+  const [gridLimit, setGridLimit] = useState(2)
   const isOpen = openPicker === id
+  const inline = !calendar
+  const gridEmotes = archiveGrid ? mostUsedReactionEmotes(reactions) : []
   const { visible: displayedEmotes, hiddenCount } = calendar
     ? calendarReactionEmotes(reactions, expanded)
-    : { visible: usedReactionEmotes(reactions), hiddenCount: 0 }
+    : { visible: archiveGrid ? gridEmotes.slice(0, 2) : usedReactionEmotes(reactions), hiddenCount: 0 }
 
   useLayoutEffect(() => {
-    if (!isOpen) return undefined
+    if (!archiveGrid) return undefined
+    const row = rowRef.current
+    const chips = [...row.querySelectorAll('.reaction-chip-list .reaction-button-wrap')]
+    const more = row.querySelector('.reaction-more')
+    const add = buttonRef.current.parentElement
+    const comment = row.querySelector('.archive-comment-count')
+    const measure = () => {
+      const style = window.getComputedStyle(row)
+      const gap = parseFloat(style.columnGap) || 0
+      const available = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      const fits = (limit) => {
+        const elements = [...chips.slice(0, limit), add, comment].filter(Boolean)
+        if (gridEmotes.length > limit && more) elements.push(more)
+        return elements.reduce((sum, element) => sum + element.getBoundingClientRect().width, 0)
+          + gap * Math.max(0, elements.length - 1) <= available
+      }
+      let limit = chips.length
+      while (limit > 0 && !fits(limit)) limit -= 1
+      setGridLimit(limit)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    ;[row, ...chips, more, add, comment].filter(Boolean).forEach((element) => observer.observe(element))
+    return () => observer.disconnect()
+  }, [archiveGrid, reactions])
+
+  useLayoutEffect(() => {
+    if (!isOpen || inline) return undefined
 
     const positionPanel = () => {
       const button = buttonRef.current
@@ -86,7 +117,7 @@ export default function ReactionPicker({
       window.visualViewport?.removeEventListener('resize', positionPanel)
       window.visualViewport?.removeEventListener('scroll', positionPanel)
     }
-  }, [calendar, id, isOpen, setOpenPicker])
+  }, [calendar, id, inline, isOpen, setOpenPicker])
 
   useEffect(() => {
     if (!isOpen) return undefined
@@ -126,12 +157,39 @@ export default function ReactionPicker({
     setOpenPicker(isOpen ? null : id)
   }
 
+  const panel = (
+    <div ref={panelRef} id={panelId} className={`reaction-picker-panel${inline ? ' is-inline' : ''}`} role="group" aria-label="Choose a reaction">
+      {EMOTES.map((emote) => {
+        const isActive = reactions.some((reaction) => reaction.type === emote.id && reaction.user_id === user?.id)
+        return (
+          <button
+            key={emote.id}
+            type="button"
+            className={`reaction-picker-emote${isActive ? ' is-active' : ''}`}
+            aria-label={emote.label}
+            aria-pressed={isActive}
+            disabled={pendingReactions.has(`${keyPrefix}:${emote.id}`)}
+            onClick={() => {
+              if (!isActive) onToggle(emote.id)
+              setOpenPicker(null)
+              buttonRef.current?.focus()
+            }}
+          >
+            {emote.src
+              ? <img src={emote.src} alt="" loading="lazy" />
+              : <span aria-hidden="true">{emote.emoji}</span>}
+          </button>
+        )
+      })}
+    </div>
+  )
+
   return (
-    <div ref={rootRef} className={`reaction-picker${isOpen ? ' is-open' : ''}`}>
+    <div ref={rootRef} className={`reaction-picker${archiveGrid ? ' archive-grid-reactions' : ''}${isOpen ? ' is-open' : ''}`}>
       <div ref={rowRef} className="archive-reactions" role="group" aria-label={label}>
         {reactions.length > 0 && (
           <div className="reaction-chip-list">
-            {displayedEmotes.map((emote) => {
+            {displayedEmotes.map((emote, index) => {
               const matching = reactions.filter((reaction) => reaction.type === emote.id)
               const isActive = Boolean(user && matching.some((reaction) => reaction.user_id === user.id))
               return (
@@ -145,6 +203,7 @@ export default function ReactionPicker({
                   isActive={isActive}
                   isPending={pendingReactions.has(`${keyPrefix}:${emote.id}`)}
                   disabled={disabled}
+                  hidden={archiveGrid && index >= gridLimit}
                   onClick={() => (user ? onToggle(emote.id) : onLoginRequired())}
                 />
               )
@@ -156,6 +215,18 @@ export default function ReactionPicker({
                 aria-label={`Show ${hiddenCount} more reactions`}
                 onClick={() => setExpanded(true)}
               >+{hiddenCount}</button>
+            )}
+            {archiveGrid && (
+              <button
+                type="button"
+                className={`archive-reaction-button reaction-more${gridEmotes.length <= gridLimit ? ' reaction-measure-hidden' : ''}`}
+                aria-hidden={gridEmotes.length <= gridLimit || undefined}
+                aria-label="View all photo reactions"
+                onClick={(event) => {
+                  setOpenPicker(null)
+                  onMore(event)
+                }}
+              >...</button>
             )}
           </div>
         )}
@@ -177,33 +248,7 @@ export default function ReactionPicker({
         </span>
         {after}
       </div>
-      {isOpen && createPortal(
-        <div ref={panelRef} id={panelId} className="reaction-picker-panel" role="group" aria-label="Choose a reaction">
-          {EMOTES.map((emote) => {
-            const isActive = reactions.some((reaction) => reaction.type === emote.id && reaction.user_id === user?.id)
-            return (
-              <button
-                key={emote.id}
-                type="button"
-                className={`reaction-picker-emote${isActive ? ' is-active' : ''}`}
-                aria-label={emote.label}
-                aria-pressed={isActive}
-                disabled={pendingReactions.has(`${keyPrefix}:${emote.id}`)}
-                onClick={() => {
-                  if (!isActive) onToggle(emote.id)
-                  setOpenPicker(null)
-                  buttonRef.current?.focus()
-                }}
-              >
-                {emote.src
-                  ? <img src={emote.src} alt="" loading="lazy" />
-                  : <span aria-hidden="true">{emote.emoji}</span>}
-              </button>
-            )
-          })}
-        </div>,
-        rootRef.current?.closest('[role="dialog"]') || document.body,
-      )}
+      {isOpen && (inline ? panel : createPortal(panel, document.body))}
     </div>
   )
 }

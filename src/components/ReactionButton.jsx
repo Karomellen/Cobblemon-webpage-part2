@@ -17,12 +17,13 @@ export default function ReactionButton({
   isPending,
   disabled,
   onClick,
+  hidden = false,
 }) {
   const tooltipId = useId()
   const names = people.length ? people : []
 
   return (
-    <span className="reaction-button-wrap">
+    <span className={`reaction-button-wrap${hidden ? ' reaction-measure-hidden' : ''}`} aria-hidden={hidden || undefined}>
       <button
         type="button"
         className={`archive-reaction-button${isActive ? ' is-active' : ''}`}

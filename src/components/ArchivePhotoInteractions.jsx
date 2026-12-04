@@ -23,6 +23,8 @@ export function ArchiveReactionBar({
   pendingReactions,
   isReady = true,
   after,
+  archiveGrid = false,
+  onMore,
 }) {
   return (
     <ReactionPicker
@@ -35,6 +37,8 @@ export function ArchiveReactionBar({
       keyPrefix={photoId}
       disabled={Boolean(user) && !isReady}
       after={after}
+      archiveGrid={archiveGrid}
+      onMore={onMore}
     />
   )
 }

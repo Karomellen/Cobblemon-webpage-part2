@@ -33,15 +33,19 @@ export function usedReactionEmotes(reactions) {
   return [...EMOTES.filter(({ id }) => used.has(id)), ...retired]
 }
 
+export function mostUsedReactionEmotes(reactions) {
+  const counts = new Map()
+  reactions.forEach(({ type }) => counts.set(type, (counts.get(type) || 0) + 1))
+  return usedReactionEmotes(reactions).sort((a, b) => counts.get(b.id) - counts.get(a.id))
+}
+
 export function calendarReactionEmotes(reactions, expanded) {
   const emotes = usedReactionEmotes(reactions)
   if (emotes.length <= 12) return { visible: emotes, hiddenCount: 0 }
 
-  const counts = new Map()
-  reactions.forEach(({ type }) => counts.set(type, (counts.get(type) || 0) + 1))
-  emotes.sort((a, b) => counts.get(b.id) - counts.get(a.id))
+  const sorted = mostUsedReactionEmotes(reactions)
   return {
-    visible: expanded ? emotes : emotes.slice(0, 11),
-    hiddenCount: expanded ? 0 : emotes.length - 11,
+    visible: expanded ? sorted : sorted.slice(0, 11),
+    hiddenCount: expanded ? 0 : sorted.length - 11,
   }
 }

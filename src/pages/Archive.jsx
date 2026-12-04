@@ -428,6 +428,8 @@ export default function Archive() {
                     onLoginRequired={setLoginPromptPhotoId}
                     pendingReactions={pendingReactions}
                     isReady={areInteractionsReady}
+                    archiveGrid
+                    onMore={(event) => openImage(event, index)}
                     after={(
                       <button
                         type="button"

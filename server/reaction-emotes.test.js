@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { EMOTES, calendarReactionEmotes, usedReactionEmotes } from '../src/lib/reaction-emotes.js'
+import { EMOTES, calendarReactionEmotes, mostUsedReactionEmotes, usedReactionEmotes } from '../src/lib/reaction-emotes.js'
 
 test('used emotes retain legacy and retired reactions without duplicating chips', () => {
   const reactions = [
@@ -14,6 +14,15 @@ test('used emotes retain legacy and retired reactions without duplicating chips'
   assert.equal(used[1].emoji, '❤️')
   assert.equal(used[2].label, 'retired_emote')
   assert.deepEqual(usedReactionEmotes([]), [])
+})
+
+test('most used reactions sort by count with stable ties, including older reactions', () => {
+  const reactions = [
+    { type: 'heart' }, { type: EMOTES[0].id }, { type: 'sad' }, { type: 'sad' },
+    { type: EMOTES[0].id }, { type: 'retired_emote' }, { type: 'sad' },
+  ]
+  assert.deepEqual(mostUsedReactionEmotes(reactions).map(({ id }) => id),
+    ['sad', EMOTES[0].id, 'heart', 'retired_emote'])
 })
 
 test('calendar reactions show the 11 most used only when there are more than 12 types', () => {

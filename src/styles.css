@@ -1352,6 +1352,30 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
     box-shadow: var(--shadow-sm);
     visibility: hidden;
   }
+  .reaction-picker-panel.is-inline {
+    position: static;
+    grid-template-columns: repeat(auto-fit, minmax(34px, 1fr));
+    width: min(100%, 300px);
+    margin: 8px 0;
+    visibility: visible;
+  }
+  .archive-grid-reactions { position: relative; }
+  .archive-grid-reactions .archive-reactions { flex-wrap: nowrap; gap: 4px; padding: 2px 4px 4px 0; }
+  .archive-grid-reactions .reaction-chip-list,
+  .archive-photo-discussion .reaction-chip-list { display: contents; }
+  .archive-grid-reactions .reaction-button-wrap,
+  .archive-grid-reactions .archive-reaction-button,
+  .archive-grid-reactions .archive-comment-count { flex: 0 0 auto; }
+  .archive-grid-reactions .reaction-measure-hidden { position: absolute; visibility: hidden; pointer-events: none; }
+  .archive-grid-reactions .archive-reaction-button,
+  .archive-grid-reactions .archive-comment-count { min-height: 26px; padding: 2px 7px; gap: 3px; font-size: 10px; }
+  .archive-grid-reactions .reaction-chip-emote { width: 16px; height: 16px; }
+  .archive-grid-reactions .reaction-add-icon { width: 21px; height: 16px; }
+  .archive-photo-discussion .archive-reactions { flex-wrap: wrap; padding: 2px 4px 4px; }
+  .archive-photo-discussion .archive-reaction-button { min-height: 28px; padding: 2px 8px; gap: 4px; font-size: 11px; }
+  .archive-photo-discussion .reaction-chip-emote { width: 18px; height: 18px; }
+  .archive-photo-discussion .reaction-add-icon { width: 24px; height: 18px; }
+  .archive-photo-discussion .reaction-picker-panel.is-inline { margin-right: auto; margin-left: auto; }
   .reaction-picker-emote { display: grid; place-items: center; min-width: 0; min-height: 34px; padding: 2px; border: 0; border-radius: 5px; background: transparent; cursor: pointer; }
   .reaction-picker-emote img { width: 28px; height: 28px; object-fit: contain; }
   .reaction-picker-emote > span { font-size: 28px; line-height: 1; }
@@ -2457,7 +2481,10 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   .grid-archive { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .archive-card-interactions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .archive-card-interactions .archive-reactions { margin: 0; gap: 4px; }
-  .archive-card-interactions .archive-reaction-button, .archive-comment-count { min-height: 44px; padding: 4px 5px; gap: 3px; }
+  .archive-card-interactions .archive-grid-reactions .archive-reaction-button,
+  .archive-card-interactions .archive-grid-reactions .archive-comment-count { min-height: 26px; padding: 2px 7px; gap: 3px; }
+  .archive-photo-discussion .archive-reaction-button { min-height: 32px; }
+  .reaction-picker-panel.is-inline { grid-template-columns: repeat(auto-fit, minmax(max(44px, 20%), 1fr)); }
   .archive-card-interactions .archive-login-prompt { order: 2; width: 100%; }
   .archive-comment-count { align-self: center; }
   .reaction-tooltip { left: 0; transform: translate(0, 4px); }
