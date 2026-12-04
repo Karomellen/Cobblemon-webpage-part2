@@ -142,6 +142,7 @@ export default function CalendarReactions({ day, isVisible }) {
     <div className="calendar-reaction-section">
       <ReactionPicker
         key={day}
+        calendar
         label={`Reactions for December ${day}`}
         reactions={reactions.filter((reaction) => reaction.day === day)}
         user={user}

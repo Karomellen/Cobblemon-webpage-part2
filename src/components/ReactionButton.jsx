@@ -1,5 +1,12 @@
 import { useId } from 'react'
 
+export const reactionTooltipHandlers = {
+  onPointerLeave: (event) => { event.currentTarget.dataset.tooltipDismissed = 'true' },
+  onPointerEnter: (event) => { delete event.currentTarget.dataset.tooltipDismissed },
+  onFocus: (event) => { delete event.currentTarget.dataset.tooltipDismissed },
+  onKeyDown: (event) => { delete event.currentTarget.dataset.tooltipDismissed },
+}
+
 export default function ReactionButton({
   emoji,
   src,
@@ -25,6 +32,7 @@ export default function ReactionButton({
         title={names.join(', ')}
         disabled={disabled || isPending}
         onClick={onClick}
+        {...reactionTooltipHandlers}
       >
         {src ? <img className="reaction-chip-emote" src={src} alt="" /> : <span aria-hidden="true">{emoji}</span>}
         <span>{count}</span>

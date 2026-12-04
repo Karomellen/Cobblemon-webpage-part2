@@ -299,28 +299,31 @@ function Recap() {
             {showReveal && (
               <>
                 <div className="calendar-content">
-                  <div className="calendar-message">
-                    <span className="calendar-avatars">
-                      {honorees.map(({ name }, index) => avatars[index] ? (
-                        <img
-                          key={name}
-                          className="calendar-avatar"
-                          src={avatars[index]}
-                          alt={`${name}'s Discord profile`}
-                        />
-                      ) : (
-                        <span
-                          key={name}
-                          className="calendar-avatar calendar-avatar-placeholder"
-                          role="img"
-                          aria-label={`Discord profile picture placeholder for ${name}`}
-                        />
-                      ))}
-                    </span>
-                    <span className="calendar-honoree-text">
-                      <span>In honor of <strong>{honorees.map(({ name }) => name).join(' and ')}</strong>.</span>
-                      <span>{slides[step].text}</span>
-                    </span>
+                  <div className="calendar-text-column">
+                    <div className="calendar-message">
+                      <span className="calendar-avatars">
+                        {honorees.map(({ name }, index) => avatars[index] ? (
+                          <img
+                            key={name}
+                            className="calendar-avatar"
+                            src={avatars[index]}
+                            alt={`${name}'s Discord profile`}
+                          />
+                        ) : (
+                          <span
+                            key={name}
+                            className="calendar-avatar calendar-avatar-placeholder"
+                            role="img"
+                            aria-label={`Discord profile picture placeholder for ${name}`}
+                          />
+                        ))}
+                      </span>
+                      <span className="calendar-honoree-text">
+                        <span>In honor of <strong>{honorees.map(({ name }) => name).join(' and ')}</strong>.</span>
+                        <span>{slides[step].text}</span>
+                      </span>
+                    </div>
+                    <CalendarReactions day={selectedDay} isVisible />
                   </div>
                   <div className={`calendar-pokemon${slides[step].artCredit ? ' has-art-credit' : ''}`}>
                     <span className={`calendar-pokemon-art${hasPokemonSparkles ? ' has-sparkles' : ''}${slides[step].floatingSprite ? ' is-floating' : ''}`}>
@@ -339,7 +342,6 @@ function Recap() {
                     )}
                   </div>
                 </div>
-                <CalendarReactions day={selectedDay} isVisible />
               </>
             )}
             {(!isOpened || (isOpening && !opening.reduced)) && (
