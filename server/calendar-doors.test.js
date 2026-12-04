@@ -1,6 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { calendarStorageKey, isCalendarDayAvailable, readOpenedCalendarDays } from '../src/lib/calendar-doors.js'
+import { WRAPS, calendarStorageKey, getCalendarWrap, isCalendarDayAvailable, readOpenedCalendarDays } from '../src/lib/calendar-doors.js'
+
+test('calendar wraps are stable, evenly distributed, and never repeat on adjacent days', () => {
+  const days = Array.from({ length: 31 }, (_, index) => getCalendarWrap(index + 1))
+  assert.deepEqual(days, Array.from({ length: 31 }, (_, index) => getCalendarWrap(index + 1)))
+  assert.ok(days.every((wrap, index) => WRAPS.includes(wrap) && (index === 0 || wrap !== days[index - 1])))
+  const counts = WRAPS.map((wrap) => days.filter((day) => day === wrap).length)
+  assert.ok(Math.max(...counts) - Math.min(...counts) <= 1)
+})
 
 test('calendar doors unlock at local midnight and remain locked before their date', () => {
   assert.equal(isCalendarDayAvailable(5, new Date(2026, 11, 4, 23, 59, 59)), false)

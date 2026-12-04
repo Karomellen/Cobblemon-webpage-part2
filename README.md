@@ -23,6 +23,8 @@ Register `/archive` with `npm run register:commands`, then invite the bot with t
 
 To preview the Christmas calendar locally, run `npm run dev` and open `http://localhost:5173/home?calendar-preview=1`. All doors are ready to open in this development-only preview; refresh to reset them. Normal visitors use their local date, and opened gifts are remembered in their browser. Calendar data is bundled with the site, so hiding future gifts in the interface is not a security guarantee.
 
+Calendar wrapping images are listed in `WRAPS` in `src/lib/calendar-doors.js`. Edit the list to swap or add images; changing it also changes the deterministic day assignments. Use optimized, tileable images where possible.
+
 ## Deploy
 
 Host the site on Netlify and the API/bot on an always-on Node host. Set the server environment variables from `.env.example`, adding the Netlify site URL to `CLIENT_ORIGIN`. Set Netlify's `VITE_API_BASE` to the API host URL, then build with `npm run build`.

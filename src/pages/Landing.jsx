@@ -8,7 +8,7 @@ import CalendarReactions from '../components/CalendarReactions.jsx'
 import { spriteSrc } from '../sprites.js'
 import { CHRISTMAS_CALENDAR } from '../data/christmasCalendar.js'
 import useMobileSwipe from '../hooks/useMobileSwipe.js'
-import { calendarStorageKey, isCalendarDayAvailable, readOpenedCalendarDays } from '../lib/calendar-doors.js'
+import { calendarStorageKey, getCalendarWrap, isCalendarDayAvailable, readOpenedCalendarDays } from '../lib/calendar-doors.js'
 
 const API = import.meta.env.VITE_API_BASE ?? ''
 const ORDINAL_SUFFIXES = ['th', 'st', 'nd', 'rd']
@@ -331,6 +331,7 @@ function Recap() {
                 ref={giftRef}
                 type="button"
                 className={`calendar-gift${canOpen ? ' is-ready' : ' is-locked'}${isOpening ? ' is-opening' : ''}`}
+                style={{ '--calendar-wrap': `url("${getCalendarWrap(selectedDay)}")` }}
                 onClick={openSelectedDay}
                 aria-label={canOpen ? `Open the ${getOrdinal(selectedDay)} gift` : `Locked until ${getOrdinal(selectedDay)}`}
                 aria-disabled={!canOpen || isOpening}
@@ -342,9 +343,13 @@ function Recap() {
                   <span className="calendar-ribbon calendar-ribbon-second" />
                   <img className="calendar-bow" src="/CAL_sprites/pixel-bow.svg" alt="" />
                 </span>
-                <span className="calendar-door-snow snow-one" aria-hidden="true">✦</span>
-                <span className="calendar-door-snow snow-two" aria-hidden="true">✦</span>
-                <span className="calendar-door-snow snow-three" aria-hidden="true">✦</span>
+                {canOpen && (
+                  <>
+                    <span className="calendar-door-snow snow-one" aria-hidden="true">✦</span>
+                    <span className="calendar-door-snow snow-two" aria-hidden="true">✦</span>
+                    <span className="calendar-door-snow snow-three" aria-hidden="true">✦</span>
+                  </>
+                )}
                 <span className="calendar-gift-label">{canOpen ? 'Tap to open!' : `Opens ${getOrdinal(selectedDay)}`}</span>
               </button>
             )}
