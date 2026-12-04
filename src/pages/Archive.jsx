@@ -419,37 +419,39 @@ export default function Archive() {
                   <img className="newspaper" src={i.image_url} alt={`${i.username}'s newspaper`} loading="lazy" decoding="async" />
                 </button>
                 <ArchiveAttribution issue={i} />
-                <ArchiveReactionBar
-                  photoId={i.id}
-                  reactions={reactions}
-                  user={user}
-                  onToggle={toggleReaction}
-                  onLoginRequired={setLoginPromptPhotoId}
-                  pendingReactions={pendingReactions}
-                  isReady={areInteractionsReady}
-                />
-                {loginPromptPhotoId === i.id && !user && (
-                  <div className="archive-login-prompt" role="status">
-                    <span>Log in with Discord to join the fun!</span>
-                    <button
-                      type="button"
-                      className="btn small primary"
-                      onClick={handleLogin}
-                      disabled={isLoginPending}
-                    >
-                      Log in with Discord
-                    </button>
-                    {loginError && <p role="alert">{loginError}</p>}
-                  </div>
-                )}
-                <button
-                  type="button"
-                  className="archive-comment-count"
-                  onClick={(event) => openImage(event, index)}
-                  aria-label={`View ${commentCounts[i.id] ?? 0} comments on ${i.username}'s photo`}
-                >
-                  <span aria-hidden="true">💬</span> {commentCounts[i.id] ?? 0}
-                </button>
+                <div className="archive-card-interactions">
+                  <ArchiveReactionBar
+                    photoId={i.id}
+                    reactions={reactions}
+                    user={user}
+                    onToggle={toggleReaction}
+                    onLoginRequired={setLoginPromptPhotoId}
+                    pendingReactions={pendingReactions}
+                    isReady={areInteractionsReady}
+                  />
+                  {loginPromptPhotoId === i.id && !user && (
+                    <div className="archive-login-prompt" role="status">
+                      <span>Log in with Discord to join the fun!</span>
+                      <button
+                        type="button"
+                        className="btn small primary"
+                        onClick={handleLogin}
+                        disabled={isLoginPending}
+                      >
+                        Log in with Discord
+                      </button>
+                      {loginError && <p role="alert">{loginError}</p>}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    className="archive-comment-count"
+                    onClick={(event) => openImage(event, index)}
+                    aria-label={`View ${commentCounts[i.id] ?? 0} comments on ${i.username}'s photo`}
+                  >
+                    <span aria-hidden="true">💬</span> {commentCounts[i.id] ?? 0}
+                  </button>
+                </div>
               </article>
             ))}
           </div>

@@ -6,6 +6,7 @@ import ProfileCards from '../components/ProfileCards.jsx'
 import CalendarReactions from '../components/CalendarReactions.jsx'
 import { spriteSrc } from '../sprites.js'
 import { CHRISTMAS_CALENDAR } from '../data/christmasCalendar.js'
+import useMobileSwipe from '../hooks/useMobileSwipe.js'
 
 const API = import.meta.env.VITE_API_BASE ?? ''
 const ORDINAL_SUFFIXES = ['th', 'st', 'nd', 'rd']
@@ -131,6 +132,7 @@ function Recap() {
   const isOpened = import.meta.env.DEV || (canOpen && openedDays.has(selectedDay))
   const filled = step + 1
   const go = (difference) => setStep((current) => Math.max(0, Math.min(current + difference, availableSlides - 1)))
+  const swipeHandlers = useMobileSwipe(go)
   const openSelectedDay = () => {
     if (!canOpen || isOpened) return
     window.localStorage.setItem(`${OPENED_DAY_STORAGE_PREFIX}${selectedDay}`, 'true')
@@ -179,7 +181,7 @@ function Recap() {
           aria-label="Previous day"
           disabled={step === 0}
         >{'\u25C0'}</button>
-        <motion.div key={step} className="quote" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+        <motion.div key={step} className="quote" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} {...swipeHandlers}>
           <div className={`calendar-date${isOpened ? '' : ' is-closed'}`}>
             <strong>{getOrdinal(selectedDay)}</strong>
             <span className="calendar-pokemon-name">{isOpened ? slides[step].pokemon : 'Mystery gift'}</span>

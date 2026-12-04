@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import useMobileSwipe from '../hooks/useMobileSwipe.js'
 
 export default function ImageCarousel({ slides, initialIndex, onClose, variant = '' }) {
   const [index, setIndex] = useState(() => Math.max(0, Math.min(initialIndex, slides.length - 1)))
   const dialogRef = useRef(null)
+  const backdropRef = useRef(null)
   const slide = slides[index]
 
   useEffect(() => {
@@ -45,13 +47,50 @@ export default function ImageCarousel({ slides, initialIndex, onClose, variant =
     }
   }, [onClose, slides.length])
 
+  useEffect(() => {
+    if (variant !== 'archive-image-viewer' || !window.visualViewport) return
+    const viewport = window.visualViewport
+    const updateViewport = () => {
+      const backdrop = backdropRef.current
+      if (!backdrop) return
+      if (window.matchMedia('(max-width: 480px)').matches) {
+        backdrop.style.setProperty('--visual-viewport-height', `${viewport.height}px`)
+        backdrop.style.setProperty('--visual-viewport-top', `${viewport.offsetTop}px`)
+        if (dialogRef.current?.contains(document.activeElement)
+          && document.activeElement.matches('textarea, input')) {
+          const field = document.activeElement
+          window.requestAnimationFrame(() => {
+            if (document.activeElement === field) {
+              const target = field.closest('.archive-comment-form') || field
+              target.scrollIntoView({ block: 'end' })
+            }
+          })
+        }
+      } else {
+        backdrop.style.removeProperty('--visual-viewport-height')
+        backdrop.style.removeProperty('--visual-viewport-top')
+      }
+    }
+    updateViewport()
+    viewport.addEventListener('resize', updateViewport)
+    viewport.addEventListener('scroll', updateViewport)
+    return () => {
+      viewport.removeEventListener('resize', updateViewport)
+      viewport.removeEventListener('scroll', updateViewport)
+    }
+  }, [variant])
+
   const goTo = (direction) => {
     setIndex((current) => (current + direction + slides.length) % slides.length)
   }
+  const swipeHandlers = useMobileSwipe((direction) => {
+    if (slides.length > 1) goTo(direction)
+  })
 
   return (
     <div
       className={`image-lightbox ${variant}`}
+      ref={backdropRef}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
@@ -75,7 +114,7 @@ export default function ImageCarousel({ slides, initialIndex, onClose, variant =
         >
           {'\u25C0'}
         </button>
-        <figure className="lightbox-figure">
+        <figure className="lightbox-figure" {...swipeHandlers}>
           {slide.src ? (
             <img className="lightbox-image" src={slide.src} alt={slide.alt || slide.title} />
           ) : (

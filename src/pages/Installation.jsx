@@ -186,7 +186,7 @@ function JoinServerStep() {
 }
 
 export default function Installation() {
-  const [viewerIndex, setViewerIndex] = useState(null)
+  const [viewer, setViewer] = useState(null)
   const triggerRef = useRef(null)
   const slides = STEPS.map((step) => ({
     title: step.title,
@@ -196,14 +196,20 @@ export default function Installation() {
     placeholderText: step.placeholderText,
     aspectRatio: '16 / 9',
   }))
+  const skinSlides = SKIN_STEPS.map((step, index) => ({
+    title: `Step ${index + 1}: ${step.title}`,
+    description: step.description,
+    src: `/skin_tut/Step${index + 1}_skin.png`,
+    alt: `Screenshot for step ${index + 1}: ${step.title}`,
+  }))
 
   useEffect(() => {
-    if (viewerIndex === null) triggerRef.current?.focus()
-  }, [viewerIndex])
+    if (viewer === null) triggerRef.current?.focus()
+  }, [viewer])
 
-  const openImage = (event, index) => {
+  const openImage = (event, index, group = 'install') => {
     triggerRef.current = event.currentTarget
-    setViewerIndex(index)
+    setViewer({ index, group })
   }
 
   return (
@@ -263,11 +269,18 @@ export default function Installation() {
         <div className="skin-tutorial-flow">
           {SKIN_STEPS.map((step, index) => (
             <article key={step.title} className="card skin-step-card">
-              <img
-                className="skin-step-image"
-                src={`/skin_tut/Step${index + 1}_skin.png`}
-                alt={`Screenshot for step ${index + 1}: ${step.title}`}
-              />
+              <button
+                type="button"
+                className="image-trigger skin-image-trigger"
+                aria-label={`Enlarge screenshot for ${step.title}`}
+                onClick={(event) => openImage(event, index, 'skin')}
+              >
+                <img
+                  className="skin-step-image"
+                  src={`/skin_tut/Step${index + 1}_skin.png`}
+                  alt={`Screenshot for step ${index + 1}: ${step.title}`}
+                />
+              </button>
               <span className="skin-step-number">{`STEP ${index + 1}`}</span>
               <h3>{step.title}</h3>
               <p className="skin-step-description">{step.description}</p>
@@ -276,11 +289,11 @@ export default function Installation() {
         </div>
       </Panel>
 
-      {viewerIndex !== null && (
+      {viewer !== null && (
         <ImageCarousel
-          slides={slides}
-          initialIndex={viewerIndex}
-          onClose={() => setViewerIndex(null)}
+          slides={viewer.group === 'skin' ? skinSlides : slides}
+          initialIndex={viewer.index}
+          onClose={() => setViewer(null)}
         />
       )}
     </>
