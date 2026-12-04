@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
+import confetti from 'canvas-confetti'
 import { Link } from 'react-router-dom'
 import Panel from '../components/Panel.jsx'
 import ProfileCards from '../components/ProfileCards.jsx'
@@ -7,6 +8,7 @@ import CalendarReactions from '../components/CalendarReactions.jsx'
 import { spriteSrc } from '../sprites.js'
 import { CHRISTMAS_CALENDAR } from '../data/christmasCalendar.js'
 import useMobileSwipe from '../hooks/useMobileSwipe.js'
+import { calendarStorageKey, isCalendarDayAvailable, readOpenedCalendarDays } from '../lib/calendar-doors.js'
 
 const API = import.meta.env.VITE_API_BASE ?? ''
 const ORDINAL_SUFFIXES = ['th', 'st', 'nd', 'rd']
@@ -42,10 +44,6 @@ function getOrdinal(day) {
     ? 'th'
     : ORDINAL_SUFFIXES[day % 10] || ORDINAL_SUFFIXES[0]
   return `${day}${suffix} December`
-}
-
-function isCalendarDayAvailable(day, today) {
-  return today >= new Date(today.getFullYear(), 11, day)
 }
 
 const EXPLORE = [
@@ -87,18 +85,44 @@ const EXPLORE = [
   },
 ]
 
-const OPENED_DAY_STORAGE_PREFIX = 'cobblemon-calendar-opened-day-'
+function loadOpenedDays(year, preview) {
+  if (preview) return { days: new Set(), error: '' }
+  try {
+    return {
+      days: readOpenedCalendarDays(window.localStorage, CHRISTMAS_CALENDAR.map(({ day }) => day), year),
+      error: '',
+    }
+  } catch (error) {
+    console.error('Could not read opened calendar gifts:', error)
+    return { days: new Set(), error: 'Opened gifts could not be loaded from this browser.' }
+  }
+}
 
 function Recap() {
   const slides = CHRISTMAS_CALENDAR
   const [step, setStep] = useState(0)
   const [today, setToday] = useState(() => new Date())
   const [discordAvatars, setDiscordAvatars] = useState({})
-  const [openedDays, setOpenedDays] = useState(() => new Set(
-    CHRISTMAS_CALENDAR
-      .filter(({ day }) => window.localStorage.getItem(`${OPENED_DAY_STORAGE_PREFIX}${day}`) === 'true')
-      .map(({ day }) => day),
-  ))
+  const preview = import.meta.env.DEV
+    && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
+    && new URLSearchParams(window.location.search).get('calendar-preview') === '1'
+  const [opened, setOpened] = useState(() => loadOpenedDays(today.getFullYear(), preview))
+  const [opening, setOpening] = useState(null)
+  const [doorWiggles, setDoorWiggles] = useState(0)
+  const giftRef = useRef(null)
+  const dateRef = useRef(null)
+  const timersRef = useRef([])
+  const confettiCleanupRef = useRef(null)
+  const selectedDay = slides[step].day
+
+  useEffect(() => {
+    setOpened(loadOpenedDays(today.getFullYear(), preview))
+  }, [today.getFullYear(), preview])
+  useEffect(() => () => {
+    timersRef.current.forEach(window.clearTimeout)
+    timersRef.current = []
+    confettiCleanupRef.current?.()
+  }, [selectedDay])
   useEffect(() => {
     const controller = new AbortController()
 
@@ -126,17 +150,99 @@ function Recap() {
     return () => window.clearTimeout(timeout)
   }, [today])
   const availableSlides = slides.length
-  const selectedDay = slides[step].day
   const discordAvatar = slides[step].discordAvatar || discordAvatars[selectedDay]
-  const canOpen = isCalendarDayAvailable(selectedDay, today)
-  const isOpened = import.meta.env.DEV || (canOpen && openedDays.has(selectedDay))
+  const canOpen = preview || isCalendarDayAvailable(selectedDay, today)
+  const isOpened = canOpen && opened.days.has(selectedDay)
+  const isOpening = opening?.day === selectedDay
+  const showReveal = isOpened && (!isOpening || opening.revealing)
   const filled = step + 1
-  const go = (difference) => setStep((current) => Math.max(0, Math.min(current + difference, availableSlides - 1)))
-  const swipeHandlers = useMobileSwipe(go)
+  const go = (difference) => {
+    const next = Math.max(0, Math.min(step + difference, availableSlides - 1))
+    if (next === step) return
+    setOpening(null)
+    setDoorWiggles(0)
+    setStep(next)
+  }
+  const swipeHandlers = useMobileSwipe(go, { swipeFrom: '.calendar-gift' })
+  const schedule = (callback, delay) => {
+    timersRef.current.push(window.setTimeout(callback, delay))
+  }
+  const burstConfetti = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const gift = giftRef.current
+    if (!gift) return
+    const bounds = gift.getBoundingClientRect()
+    const mobile = window.matchMedia('(max-width: 480px)').matches
+    const canvas = document.createElement('canvas')
+    Object.assign(canvas.style, {
+      position: 'fixed', inset: '0', width: '100%', height: '100%', zIndex: '50', pointerEvents: 'none',
+    })
+    canvas.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(canvas)
+    const shoot = confetti.create(canvas, { resize: true, useWorker: false })
+    const cleanup = () => {
+      shoot.reset()
+      canvas.remove()
+      if (confettiCleanupRef.current === cleanup) confettiCleanupRef.current = null
+    }
+    confettiCleanupRef.current = cleanup
+    const options = {
+      origin: { x: (bounds.left + bounds.width / 2) / window.innerWidth, y: (bounds.top + bounds.height / 2) / window.innerHeight },
+      colors: ['#ffc94a', '#f59e2b', '#d63b3b', '#fffbea', '#3b2a1a'],
+      shapes: ['square'],
+      spread: 85,
+      startVelocity: mobile ? 24 : 32,
+      scalar: mobile ? 0.65 : 0.9,
+      ticks: 110,
+    }
+    const first = shoot({ ...options, particleCount: mobile ? 30 : 60 })
+    schedule(() => {
+      const second = shoot({ ...options, particleCount: mobile ? 12 : 24, spread: 55 })
+      Promise.all([first, second]).then(cleanup, (error) => {
+        console.error('Could not finish calendar confetti:', error)
+        cleanup()
+      })
+    }, 200)
+  }
   const openSelectedDay = () => {
-    if (!canOpen || isOpened) return
-    window.localStorage.setItem(`${OPENED_DAY_STORAGE_PREFIX}${selectedDay}`, 'true')
-    setOpenedDays((current) => new Set(current).add(selectedDay))
+    if (isOpening || isOpened) return
+    if (!preview && !isCalendarDayAvailable(selectedDay, new Date())) {
+      setDoorWiggles((count) => count + 1)
+      if (window.matchMedia('(max-width: 480px)').matches && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(20)
+      }
+      return
+    }
+    let error = ''
+    if (!preview) {
+      try {
+        window.localStorage.setItem(calendarStorageKey(selectedDay, new Date().getFullYear()), 'true')
+      } catch (storageError) {
+        console.error('Could not save opened calendar gift:', storageError)
+        error = 'This gift could not be saved in your browser and may close again on refresh.'
+      }
+    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const doorHadFocus = document.activeElement === giftRef.current
+    setOpened((current) => ({ days: new Set(current.days).add(selectedDay), error }))
+    setOpening({ day: selectedDay, revealing: reduced, reduced })
+    if (window.matchMedia('(max-width: 480px)').matches && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(30)
+    }
+    if (reduced) {
+      if (doorHadFocus) window.requestAnimationFrame(() => dateRef.current?.focus({ preventScroll: true }))
+      schedule(() => setOpening(null), 300)
+    } else {
+      schedule(() => {
+        burstConfetti()
+        setOpening({ day: selectedDay, revealing: true, reduced: false })
+      }, 1000)
+      schedule(() => {
+        const shouldFocus = document.activeElement === giftRef.current
+        setOpening(null)
+        if (shouldFocus) window.requestAnimationFrame(() => dateRef.current?.focus({ preventScroll: true }))
+      }, 2050)
+    }
   }
   const spriteUrl = slides[step].sprite.toLowerCase()
   const hasPokemonSparkles = !spriteUrl.includes('.gif')
@@ -182,66 +288,68 @@ function Recap() {
           disabled={step === 0}
         >{'\u25C0'}</button>
         <motion.div key={step} className="quote" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} {...swipeHandlers}>
-          <div className={`calendar-date${isOpened ? '' : ' is-closed'}`}>
+          <div ref={dateRef} tabIndex={-1} className={`calendar-date${showReveal ? '' : ' is-closed'}`}>
             <strong>{getOrdinal(selectedDay)}</strong>
-            <span className="calendar-pokemon-name">{isOpened ? slides[step].pokemon : 'Mystery gift'}</span>
+            <span className="calendar-pokemon-name">{showReveal ? slides[step].pokemon : 'Mystery gift'}</span>
           </div>
-          <AnimatePresence mode="wait" initial={false}>
-            {isOpened ? (
-              <motion.div
-                key="opened-gift"
-                className="calendar-content"
-                initial={{ opacity: 0, y: 12, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.3, ease: 'easeOut' }}
-              >
-                <div className="calendar-message">
-                  {discordAvatar ? (
-                    <img
-                      className="calendar-avatar"
-                      src={discordAvatar}
-                      alt={`${slides[step].person}'s Discord profile`}
-                    />
-                  ) : (
-                    <span
-                      className="calendar-avatar calendar-avatar-placeholder"
-                      role="img"
-                      aria-label={`Discord profile picture placeholder for ${slides[step].person}`}
-                    />
-                  )}
-                  <span className="calendar-honoree-text">
-                    <span>In honor of <strong>{slides[step].person}</strong>.</span>
-                    <span>{slides[step].text}</span>
-                  </span>
+          <div className={`calendar-gift-stage${isOpening ? ' is-opening' : ''}${isOpening && opening.revealing ? ' is-revealing' : ''}`}>
+            {showReveal && (
+              <>
+                <div className="calendar-content">
+                  <div className="calendar-message">
+                    {discordAvatar ? (
+                      <img
+                        className="calendar-avatar"
+                        src={discordAvatar}
+                        alt={`${slides[step].person}'s Discord profile`}
+                      />
+                    ) : (
+                      <span
+                        className="calendar-avatar calendar-avatar-placeholder"
+                        role="img"
+                        aria-label={`Discord profile picture placeholder for ${slides[step].person}`}
+                      />
+                    )}
+                    <span className="calendar-honoree-text">
+                      <span>In honor of <strong>{slides[step].person}</strong>.</span>
+                      <span>{slides[step].text}</span>
+                    </span>
+                  </div>
+                  <div className="calendar-pokemon">
+                    <span className={`calendar-pokemon-art${hasPokemonSparkles ? ' has-sparkles' : ''}`}>
+                      {slides[step].pokemonUrl
+                        ? <a href={slides[step].pokemonUrl} target="_blank" rel="noopener noreferrer">{pokemonSprite}</a>
+                        : pokemonSprite}
+                    </span>
+                  </div>
                 </div>
-                <div className="calendar-pokemon">
-                  <span className={`calendar-pokemon-art${hasPokemonSparkles ? ' has-sparkles' : ''}`}>
-                    {slides[step].pokemonUrl
-                      ? <a href={slides[step].pokemonUrl} target="_blank" rel="noopener noreferrer">{pokemonSprite}</a>
-                      : pokemonSprite}
-                  </span>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.button
-                key="wrapped-gift"
-                type="button"
-                className={`calendar-gift${canOpen ? '' : ' is-locked'}`}
-                onClick={openSelectedDay}
-                aria-label={canOpen ? `Open the gift for ${getOrdinal(selectedDay)}` : `Locked until ${getOrdinal(selectedDay)}`}
-                disabled={!canOpen}
-                exit={{ opacity: 0, y: -16, scale: 1.08, rotate: 3 }}
-                transition={{ duration: 0.22, ease: 'easeIn' }}
-              >
-                <span className="calendar-gift-icon" aria-hidden="true">
-                  <span className="calendar-gift-bow" />
-                  <span className="calendar-gift-box" />
-                </span>
-                <span>{canOpen ? 'Open your gift' : `Locked until ${getOrdinal(selectedDay)}`}</span>
-              </motion.button>
+                <CalendarReactions day={selectedDay} isVisible />
+              </>
             )}
-          </AnimatePresence>
-          <CalendarReactions day={selectedDay} isVisible={isOpened} />
+            {(!isOpened || (isOpening && !opening.reduced)) && (
+              <button
+                ref={giftRef}
+                type="button"
+                className={`calendar-gift${canOpen ? ' is-ready' : ' is-locked'}${isOpening ? ' is-opening' : ''}`}
+                onClick={openSelectedDay}
+                aria-label={canOpen ? `Open the ${getOrdinal(selectedDay)} gift` : `Locked until ${getOrdinal(selectedDay)}`}
+                aria-disabled={!canOpen || isOpening}
+              >
+                <span className="calendar-veil calendar-veil-first" aria-hidden="true" />
+                <span className="calendar-veil calendar-veil-second" aria-hidden="true" />
+                <span key={doorWiggles} className={`calendar-ribbon-decoration${!canOpen && doorWiggles ? ' is-wiggling' : ''}`} aria-hidden="true">
+                  <span className="calendar-ribbon calendar-ribbon-first" />
+                  <span className="calendar-ribbon calendar-ribbon-second" />
+                  <img className="calendar-bow" src="/CAL_sprites/pixel-bow.svg" alt="" />
+                </span>
+                <span className="calendar-door-snow snow-one" aria-hidden="true">✦</span>
+                <span className="calendar-door-snow snow-two" aria-hidden="true">✦</span>
+                <span className="calendar-door-snow snow-three" aria-hidden="true">✦</span>
+                <span className="calendar-gift-label">{canOpen ? 'Tap to open!' : `Opens ${getOrdinal(selectedDay)}`}</span>
+              </button>
+            )}
+          </div>
+          {opened.error && <p className="archive-interaction-error" role="alert">{opened.error}</p>}
         </motion.div>
         <button
           className="round-btn"
@@ -261,7 +369,7 @@ function Recap() {
           <button
             key={day}
             className={day === selectedDay ? 'active' : ''}
-            onClick={() => setStep(day - 1)}
+            onClick={() => { if (day !== selectedDay) { setOpening(null); setDoorWiggles(0); setStep(day - 1) } }}
             aria-pressed={day === selectedDay}
           >
             {`${day} Dec`}

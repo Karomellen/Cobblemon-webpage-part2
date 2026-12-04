@@ -21,6 +21,8 @@ Copy `.env.example` to `.env` and fill in the server settings. Apply `supabase/s
 
 Register `/archive` with `npm run register:commands`, then invite the bot with the `bot` and `applications.commands` scopes. It needs permission to view and send messages and embed links in the archive channel. Only the configured Cobblemon role can upload; the uploader's Discord server name, avatar and current UTC date are assigned automatically, and the name links to their profile. The only required inputs are subtext and image. Images are limited to 8 MB; under 1 MB is recommended. The archive filters by uploader and date, starts with the 3 newest entries, reveals 3 more at a time up to 12, then paginates. The Christmas calendar retrieves profile avatars for its listed Discord IDs through the bot. Deleting the bot's archive post removes its entry and image.
 
+To preview the Christmas calendar locally, run `npm run dev` and open `http://localhost:5173/home?calendar-preview=1`. All doors are ready to open in this development-only preview; refresh to reset them. Normal visitors use their local date, and opened gifts are remembered in their browser. Calendar data is bundled with the site, so hiding future gifts in the interface is not a security guarantee.
+
 ## Deploy
 
 Host the site on Netlify and the API/bot on an always-on Node host. Set the server environment variables from `.env.example`, adding the Netlify site URL to `CLIENT_ORIGIN`. Set Netlify's `VITE_API_BASE` to the API host URL, then build with `npm run build`.

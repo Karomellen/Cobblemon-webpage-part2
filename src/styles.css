@@ -445,81 +445,103 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   flex-direction: column;
   gap: 4px;
 }
+.calendar-gift-stage { position: relative; }
+.calendar-gift-stage.is-opening { min-height: 220px; }
 .calendar-gift {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 176px;
-  padding: 16px;
-  border: 2px dashed var(--brown);
-  border-radius: 8px;
-  box-shadow: var(--shadow-sm);
-  background:
-    repeating-linear-gradient(135deg, transparent 0 14px, rgba(255, 255, 255, 0.18) 14px 20px),
-    var(--yellow);
-  color: var(--brown);
-  font: 700 12px var(--display);
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: transform 80ms linear, box-shadow 80ms linear;
-}
-.calendar-gift:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--brown); }
-.calendar-gift:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--brown); }
-.calendar-gift:disabled { cursor: not-allowed; opacity: 0.72; }
-.calendar-gift:disabled:hover, .calendar-gift:disabled:active { transform: none; box-shadow: none; }
-.calendar-gift.is-locked { background-color: var(--yellow-light); }
-.calendar-gift:focus-visible { outline: 3px dashed var(--red); outline-offset: 3px; }
-.calendar-gift-icon {
   position: relative;
   display: block;
-  width: 76px;
-  height: 68px;
+  width: 100%;
+  min-height: 220px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px dashed var(--brown);
+  border-radius: 8px;
+  background: var(--yellow-light);
+  color: var(--brown);
+  box-shadow: var(--shadow-sm);
+  font: 700 12px var(--display);
+  text-transform: uppercase;
+  touch-action: pan-y;
 }
-.calendar-gift-box {
+.calendar-gift:focus-visible { outline: 3px dashed var(--red); outline-offset: 3px; }
+.calendar-gift.is-opening { pointer-events: none; animation: calendar-door-away 1.15s steps(2, end) forwards; }
+.calendar-gift-stage.is-revealing .calendar-gift { position: absolute; inset: 0; height: 100%; }
+.calendar-gift::before {
   position: absolute;
-  bottom: 0;
-  left: 9px;
-  width: 58px;
-  height: 42px;
-  border: 3px solid var(--brown);
-  background: linear-gradient(90deg, transparent 38%, var(--yellow-light) 38% 62%, transparent 62%), var(--red);
-  box-shadow: 3px 3px 0 var(--brown);
-}
-.calendar-gift-box::before {
-  position: absolute;
-  top: -10px;
-  left: -7px;
-  width: 66px;
-  height: 10px;
-  border: 3px solid var(--brown);
-  background: var(--orange);
+  inset: 0;
+  background: repeating-linear-gradient(135deg, rgba(255, 251, 234, 0.94) 0 8px, rgba(247, 240, 210, 0.82) 8px 16px);
   content: '';
 }
-.calendar-gift-bow {
+.calendar-gift.is-opening::before { opacity: 0; }
+.calendar-veil {
   position: absolute;
   top: 0;
-  left: 50%;
-  z-index: 1;
-  width: 34px;
-  height: 20px;
-  transform: translateX(-50%);
+  bottom: 0;
+  width: 50%;
+  background: repeating-linear-gradient(135deg, rgba(255, 251, 234, 0.94) 0 8px, rgba(247, 240, 210, 0.82) 8px 16px);
+  opacity: 0;
 }
-.calendar-gift-bow::before,
-.calendar-gift-bow::after {
+.calendar-veil-first { left: 0; transform-origin: left center; }
+.calendar-veil-second { right: 0; transform-origin: right center; }
+.calendar-ribbon-decoration { position: absolute; inset: 0; pointer-events: none; }
+.calendar-ribbon-decoration.is-wiggling { animation: calendar-ribbon-wiggle 0.4s steps(2, end); }
+.calendar-ribbon {
   position: absolute;
-  top: 2px;
-  width: 15px;
-  height: 10px;
-  border: 3px solid var(--brown);
-  border-radius: 10px 10px 2px 10px;
-  background: var(--yellow-light);
-  content: '';
+  top: calc(50% - 7px);
+  width: 50%;
+  height: 14px;
+  border-block: 2px solid #3a2418;
+  background: linear-gradient(to bottom, #d63c3c 0 75%, #a52a2a 75% 100%);
 }
-.calendar-gift-bow::before { left: 0; transform: rotate(25deg); }
-.calendar-gift-bow::after { right: 0; transform: rotate(-25deg) scaleX(-1); }
+.calendar-ribbon-first { left: 0; }
+.calendar-ribbon-second { right: 0; }
+.calendar-bow {
+  position: absolute;
+  top: calc(50% - 22px);
+  left: calc(50% - 44px);
+  width: 88px;
+  height: auto;
+  image-rendering: pixelated;
+  transform-origin: 50% 30%;
+}
+.is-ready .calendar-bow { animation: calendar-bow-pulse 2s steps(3, end) infinite; }
+.calendar-gift-label {
+  position: absolute;
+  right: 8px;
+  bottom: 15%;
+  left: 8px;
+  line-height: 1.5;
+  text-align: center;
+}
+.is-ready .calendar-gift-label { animation: calendar-label-bounce 1.3s steps(3, end) infinite; }
+.calendar-door-snow { position: absolute; color: var(--orange); font: 16px var(--display); animation: calendar-door-snow 2s steps(4, end) infinite; }
+.snow-one { top: 18%; left: 20%; }
+.snow-two { top: 24%; right: 17%; animation-delay: -0.7s; }
+.snow-three { right: 27%; bottom: 25%; animation-delay: -1.3s; }
+.is-opening .calendar-bow { animation: calendar-bow-untie 0.4s steps(4, end) forwards; }
+.is-opening .calendar-ribbon-first { animation: calendar-ribbon-left 0.25s steps(3, end) 0.15s forwards; }
+.is-opening .calendar-ribbon-second { animation: calendar-ribbon-right 0.25s steps(3, end) 0.15s forwards; }
+.is-opening .calendar-gift-label, .is-opening .calendar-door-snow { animation: calendar-fade-out 0.3s steps(3, end) forwards; }
+.is-opening .calendar-veil-first { animation: calendar-veil-left 0.6s steps(6, end) 0.4s both; }
+.is-opening .calendar-veil-second { animation: calendar-veil-right 0.6s steps(6, end) 0.4s both; }
+.calendar-gift-stage.is-revealing .calendar-pokemon { animation: calendar-reveal-pop 0.45s steps(6, end) both; }
+.calendar-gift-stage.is-revealing .calendar-message { animation: calendar-reveal-up 0.35s steps(4, end) 0.2s both; }
+.calendar-gift-stage.is-revealing .calendar-reaction-section { animation: calendar-reveal-up 0.35s steps(4, end) 0.4s both; }
+@keyframes calendar-bow-pulse { 50% { transform: scale(1.12); } }
+@keyframes calendar-label-bounce { 50% { transform: translateY(-4px); } }
+@keyframes calendar-door-snow { 0%, 100% { opacity: 0.4; transform: translateY(0); } 50% { opacity: 1; transform: translateY(8px); } }
+@keyframes calendar-ribbon-wiggle { 25% { transform: translateX(-3px) rotate(-8deg); } 50% { transform: translateX(3px) rotate(8deg); } 75% { transform: translateX(-2px) rotate(-5deg); } }
+@keyframes calendar-locked-blink { 50% { opacity: 0.4; } }
+@keyframes calendar-bow-untie { 35% { transform: translateY(-8px) scale(1.08); } 100% { opacity: 0; transform: translateY(-12px) scale(0.7); } }
+@keyframes calendar-ribbon-left { to { opacity: 0; transform: translate(-60px, 28px) rotate(-12deg); } }
+@keyframes calendar-ribbon-right { to { opacity: 0; transform: translate(60px, 28px) rotate(12deg); } }
+@keyframes calendar-fade-out { to { opacity: 0; } }
+@keyframes calendar-veil-left { from { opacity: 1; } to { opacity: 0; transform: perspective(600px) rotateY(-100deg); } }
+@keyframes calendar-veil-right { from { opacity: 1; } to { opacity: 0; transform: perspective(600px) rotateY(100deg); } }
+@keyframes calendar-door-away { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes calendar-reveal-pop { 0% { opacity: 0; transform: scale(0); } 75% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes calendar-reveal-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes calendar-reveal-fade { from { opacity: 0; } to { opacity: 1; } }
 .calendar-pokemon {
   display: flex;
   flex-direction: column;
@@ -2341,6 +2363,10 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   }
   .portrait { grid-column: 1; grid-row: 1 / span 3; width: 72px; height: 72px; margin: 0; }
   .portrait img { scale: 1; }
+  .support-team .portrait { overflow: hidden; }
+  .support-team .portrait:focus-within { outline: 3px dashed var(--red); outline-offset: 3px; }
+  .support-team .portrait img { width: 100%; }
+  .support-team .portrait img[src$="sprigatito.webp"] { scale: 1.6; }
   .profile .handle, .profile .role, .profile .btn { grid-column: 2; }
   .site .handle { font: 700 0.95rem/1.3 var(--body); text-transform: none; overflow-wrap: anywhere; word-break: normal; }
   .profile .btn { margin-top: 4px; }
@@ -2443,4 +2469,27 @@ img[src$="sprigatito.webp"] { scale: 2.1; }
   .lightbox-counter { bottom: 14px; pointer-events: none; }
   .archive-comment-form textarea { font-size: 16px; }
   .archive-comment-form-footer .btn { min-height: 48px; }
+}
+
+@media (max-width: 480px) {
+  .calendar-gift, .calendar-gift-stage.is-opening { min-height: 280px; }
+  .calendar-ribbon { top: calc(50% - 6px); height: 12px; }
+  .calendar-bow { top: calc(50% - 18px); left: calc(50% - 36px); width: 72px; }
+  .calendar-veil { right: 0; left: 0; width: 100%; height: 50%; }
+  .calendar-veil-first { top: 0; bottom: auto; transform-origin: center top; }
+  .calendar-veil-second { top: auto; bottom: 0; transform-origin: center bottom; }
+  .is-opening .calendar-veil-first { animation-name: calendar-veil-top; }
+  .is-opening .calendar-veil-second { animation-name: calendar-veil-bottom; }
+}
+@keyframes calendar-veil-top { from { opacity: 1; } to { opacity: 0; transform: perspective(600px) rotateX(100deg); } }
+@keyframes calendar-veil-bottom { from { opacity: 1; } to { opacity: 0; transform: perspective(600px) rotateX(-100deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar-veil, .is-opening .calendar-veil-first, .is-opening .calendar-veil-second,
+  .is-ready .calendar-bow, .is-opening .calendar-bow, .is-ready .calendar-gift-label,
+  .calendar-door-snow { animation: none; }
+  .calendar-ribbon-decoration.is-wiggling { animation: calendar-locked-blink 0.3s steps(2, end); }
+  .calendar-gift-stage.is-revealing .calendar-pokemon,
+  .calendar-gift-stage.is-revealing .calendar-message,
+  .calendar-gift-stage.is-revealing .calendar-reaction-section { animation: calendar-reveal-fade 0.2s steps(2, end) both; }
 }
